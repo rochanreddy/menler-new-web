@@ -219,7 +219,7 @@ export const FDE_HIGHLIGHTS = [
 // The next batch. The course page shows the label; the build bakes the ISO
 // date into the Course structured data, so search and answer engines read the
 // same date the page does. Change it here and both follow.
-export const FDE_START = { iso: '2026-11-14', label: 'November 14, 2026' };
+export const FDE_START = { iso: '2027-01-14', label: 'January 14, 2027' };
 
 // The page's title, description and keywords — used by the page (<Seo>) and by
 // scripts/prerender.mjs, so the static HTML and the live page say the same.

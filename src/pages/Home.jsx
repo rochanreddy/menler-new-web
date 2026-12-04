@@ -216,7 +216,7 @@ export default function Home() {
             <div className="next-batch">
               <div className="nb-info">
                 <p className="nb-label">Batch starts</p>
-                <p className="nb-when"><strong>7 November 2026</strong></p>
+                <p className="nb-when"><strong>7 January 2027</strong></p>
                 <p className="nb-deadline">Applications open now</p>
               </div>
               <div className="nb-chips">
@@ -241,7 +241,7 @@ export default function Home() {
             <div className="next-batch">
               <div className="nb-info">
                 <p className="nb-label">Batch Starts</p>
-                <p className="nb-when"><strong>14 November 2026</strong></p>
+                <p className="nb-when"><strong>14 January 2027</strong></p>
                 <p className="nb-deadline">Applications open now</p>
               </div>
               <div className="nb-chips">
