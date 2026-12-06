@@ -4195,6 +4195,14 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
 .admin-del svg { width: 16px; height: 16px; }
 .admin-del:hover { color: #dc2626; background: rgba(220,38,38,0.10); border-color: rgba(220,38,38,0.28); }
 .admin-del:active { transform: scale(0.92); }
+/* WhatsApp / call buttons beside a phone number */
+.admin-phonecell { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.admin-contact { display: inline-flex; gap: 2px; }
+.admin-contact-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid transparent; border-radius: 7px; color: var(--text-muted); text-decoration: none; transition: color .12s, background .12s, border-color .12s; }
+.admin-contact-btn svg { width: 15px; height: 15px; }
+.admin-contact-btn:hover { color: var(--ink); background: rgba(0,0,0,0.05); border-color: var(--border); }
+.admin-contact-btn--wa:hover { color: #128c4b; background: rgba(37,211,102,0.12); border-color: rgba(37,211,102,0.35); }
+.admin-contact-btn:active { transform: scale(0.92); }
 
 /* ── Pager ── */
 .admin-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; }

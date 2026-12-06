@@ -7,6 +7,8 @@ import RefundCaptcha from '../components/admin/RefundCaptcha';
 import EditPaymentModal from '../components/admin/EditPaymentModal';
 import NotificationBell from '../components/admin/NotificationBell';
 import { SearchResults, UpcomingMasterclasses } from '../components/admin/DashboardExtras';
+import ContactButtons from '../components/admin/ContactButtons';
+import { leadMessage, buyerMessage } from '../lib/contactLinks';
 
 /* Courses offered in the manual-payment form. The paid campaign packs and the
  * library aren't in the client price list (registration for those is free and
@@ -78,6 +80,18 @@ const COURSE_OPTIONS = [
 ];
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
+
+/** A program slug as people know it, for the WhatsApp opening line. */
+const courseLabel = (key) => COURSE_OPTIONS.find((c) => c.key === String(key || '').trim().toLowerCase())?.label || '';
+
+/* Course pages, for leads whose form sent no program: the page they were on
+ * says which course they were looking at. */
+const COURSE_BY_PAGE = {
+  '/generalist': 'generalist', '/kickstarter': 'kickstarter',
+  '/engineering': 'engineering', '/ai-forward-deployed-engineer-course': 'engineering',
+  '/ai-engineering-course': 'engineering', '/ai-engineering': 'engineering',
+};
+const leadProgram = (l) => courseLabel(l.program) || courseLabel(COURSE_BY_PAGE[l.page]) || '';
 
 function fmtDate(iso) {
   if (!iso) return '—';
@@ -721,7 +735,12 @@ function LeadsTab() {
               <tr key={l._id} onClick={() => setSelected(l)}>
                 <td>{dash(l.name)}</td>
                 <td>{dash(l.email)}</td>
-                <td>{dash(l.phone)}</td>
+                <td>
+                  <span className="admin-phonecell">
+                    {dash(l.phone)}
+                    <ContactButtons phone={l.phone} message={leadMessage(l.name, leadProgram(l))} />
+                  </span>
+                </td>
                 <td className="admin-muted">{dash(l.background)}</td>
                 <td>{dash(l.source)}</td>
                 <td>
@@ -1151,7 +1170,12 @@ function UsersTab() {
               <tr key={r._id} onClick={() => setSelected(r)}>
                 <td>{dash(r.customer_name)}</td>
                 <td>{dash(r.customer_email)}</td>
-                <td>{dash(r.customer_phone)}</td>
+                <td>
+                  <span className="admin-phonecell">
+                    {dash(r.customer_phone)}
+                    <ContactButtons phone={r.customer_phone} message={buyerMessage(r.customer_name, courseLabel(r.program))} />
+                  </span>
+                </td>
                 <td>
                   <span className="admin-pill">{dash(r.program)}</span>
                   {/* Which campaign or page sold it, under the thing it sold.
