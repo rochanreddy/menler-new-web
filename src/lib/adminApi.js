@@ -149,7 +149,8 @@ export const adminApi = {
     if (job.status !== 'ready') throw new Error('Could not make the invoices. Try again.');
     await download(`/admin/paid-users/invoices.zip/download?id=${encodeURIComponent(job.id)}`);
   },
-  downloadInvoice: (id) => download(`/admin/paid-users/${encodeURIComponent(id)}/invoice`),
+  // `payment` (1-based) picks one payment on a row paid in parts; each has its own invoice.
+  downloadInvoice: (id, payment) => download(`/admin/paid-users/${encodeURIComponent(id)}/invoice${payment ? `?payment=${payment}` : ''}`),
   editPaidUser: (id, body) => api(`/admin/paid-users/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
   /** Record the next instalment on a row. body: { reference } or { unverified: true, txn_id, amount }, plus paid_at, note. */
   addInstalment: (id, body) => api(`/admin/paid-users/${encodeURIComponent(id)}/instalments`, { method: 'POST', body }),

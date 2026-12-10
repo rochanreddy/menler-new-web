@@ -18,12 +18,14 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const day = (d) => (d ? new Date(d).toLocaleDateString('en-CA') : '');
 const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
-/** The row's payments, with the row itself as payment 1 until instalments exist. */
+/** The row's payments, with the row itself as payment 1 until instalments exist.
+ *  Shown by position (Payment 1, 2, 3 …), never by the stored cycle: older
+ *  rows stored the number of parts there, so a first payment read "Payment 3". */
 function instalmentsOf(r) {
   const list = r.extra?.instalments;
   if (Array.isArray(list) && list.length) return list;
   return [{
-    cycle: Number(r.extra?.payment_cycle) || 1,
+    cycle: 1,
     amount: r.amount,
     paid_at: r.paid_at || r.createdAt,
     verified: !r.extra?.manual || Boolean(r.extra?.verified),
@@ -46,6 +48,7 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
     batch: row.extra?.batch || '',
     actual_price: row.extra?.actual_price ?? '',
     sold_price: row.extra?.sold_price ?? '',
+    payment_parts: row.extra?.payment_parts ? String(row.extra.payment_parts) : '',
     note: row.extra?.note || '',
     amount: String(row.amount ?? ''),
     paid_at: day(row.paid_at || row.createdAt),
@@ -63,7 +66,9 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
 
   const sold = Number(f.sold_price) || Number(row.extra?.sold_price) || 0;
   const paid = list.reduce((t, i) => t + Number(i.amount || 0), 0);
-  const nextCycle = Math.max(...list.map((i) => Number(i.cycle) || 0)) + 1;
+  const nextCycle = list.length + 1;
+  const parts = Number(row.extra?.payment_parts) || 0;
+  const ofParts = parts > 1 ? ` of ${parts}` : '';
 
   const saveDetails = async () => {
     setBusy(true); setErr(''); setMsg('');
@@ -72,6 +77,7 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
         name: f.name, email: f.email, phone: f.phone, program: f.program, batch: f.batch, note: f.note,
         actual_price: f.actual_price === '' ? '' : Number(f.actual_price),
         sold_price: f.sold_price === '' ? '' : Number(f.sold_price),
+        payment_parts: f.payment_parts === '' ? '' : Number(f.payment_parts),
         ...(!locked && !multi ? { amount: Number(f.amount), paid_at: f.paid_at, txn_id: f.txn_id } : {}),
       };
       const res = await adminApi.editPaidUser(row._id, body);
@@ -95,8 +101,8 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
       setRow(res.row);
       setAdding(false);
       setInst({ reference: '', unverified: false, amount: '', txn_id: '', paid_at: day(new Date()), note: '' });
-      const last = res.row.extra.instalments[res.row.extra.instalments.length - 1];
-      setMsg(`Payment ${last.cycle} of ${inr(last.amount)} added. Total paid is now ${inr(res.row.amount)}.`);
+      const added = res.row.extra.instalments;
+      setMsg(`Payment ${added.length} of ${inr(added[added.length - 1].amount)} added. Total paid is now ${inr(res.row.amount)}. Its invoice is ready under Payments.`);
       onSaved?.();
     } catch (e) {
       setErr(e.message || 'Could not add the instalment.');
@@ -105,13 +111,13 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
     }
   };
 
-  const removeLast = async (i) => {
-    if (!window.confirm(`Remove payment ${i.cycle} of ${inr(i.amount)} from this row?`)) return;
+  const removeLast = async (i, n) => {
+    if (!window.confirm(`Remove payment ${n} of ${inr(i.amount)} from this row?`)) return;
     setBusy(true); setErr(''); setMsg('');
     try {
-      const res = await adminApi.removeInstalment(row._id, i.cycle);
+      const res = await adminApi.removeInstalment(row._id, n);
       setRow(res.row);
-      setMsg(`Payment ${i.cycle} removed. Total paid is now ${inr(res.row.amount)}.`);
+      setMsg(`Payment ${n} removed. Total paid is now ${inr(res.row.amount)}.`);
       onSaved?.();
     } catch (e) {
       setErr(e.message || 'Could not remove the instalment.');
@@ -143,13 +149,20 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
           <div className="admin-inst">
             {list.map((i, idx) => (
               <div className="admin-inst-row" key={`${i.cycle}-${idx}`}>
-                <span className="admin-inst-cycle">Payment {i.cycle}</span>
+                <span className="admin-inst-cycle">Payment {idx + 1}{ofParts}</span>
                 <span className="admin-inst-amt">{inr(i.amount)}</span>
                 <span className="admin-muted">{fmt(i.paid_at)}</span>
                 <span className={`admin-badge ${i.verified ? 'admin-badge--ok' : 'admin-badge--warn'}`}>{i.verified ? 'Verified' : 'Unverified'}</span>
                 <span className="admin-muted admin-mono-input">{i.cf_payment_id || i.txn_id || ''}</span>
+                {/* Each payment has its own GST invoice, numbered the first
+                    time it is downloaded. */}
+                <button type="button" className="admin-linkbtn" disabled={busy}
+                  title={`Download the GST invoice for payment ${idx + 1}`}
+                  onClick={() => adminApi.downloadInvoice(row._id, idx + 1).catch((e) => setErr(e.message))}>
+                  Invoice
+                </button>
                 {multi && idx === list.length - 1 && idx > 0 && (
-                  <button type="button" className="admin-linkbtn" disabled={busy} onClick={() => removeLast(i)}>Remove</button>
+                  <button type="button" className="admin-linkbtn" disabled={busy} onClick={() => removeLast(i, idx + 1)}>Remove</button>
                 )}
               </div>
             ))}
@@ -167,11 +180,11 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
             <p className="admin-addpay-help">This payment has a refund on it, so no more instalments can be added.</p>
           ) : !adding ? (
             <button type="button" className="admin-btn" onClick={() => { setAdding(true); setErr(''); setMsg(''); }} disabled={busy}>
-              + Add payment {nextCycle}
+              + Add payment {nextCycle}{ofParts}
             </button>
           ) : (
             <div className="admin-inst-add">
-              <p className="admin-card-title" style={{ marginBottom: 6 }}>Payment {nextCycle}</p>
+              <p className="admin-card-title" style={{ marginBottom: 6 }}>Payment {nextCycle}{ofParts}</p>
               {!inst.unverified ? (
                 <>
                   <label className="admin-field"><span>Cashfree Order ID</span>
@@ -246,6 +259,14 @@ export default function EditPaymentModal({ row: initial, courseOptions = [], onC
               <input className="admin-search" type="number" min="1" placeholder="Total they agreed to pay" value={f.sold_price} onChange={(e) => set('sold_price', e.target.value)} />
             </label>
           </div>
+          <label className="admin-field"><span>Paid in how many parts?</span>
+            <select className="admin-search" value={f.payment_parts} onChange={(e) => set('payment_parts', e.target.value)}>
+              <option value="">Not set</option>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+                <option key={n} value={String(n)}>{n === 1 ? '1 — paid in full' : `${n} parts`}</option>
+              ))}
+            </select>
+          </label>
 
           {locked || multi ? (
             <p className="admin-addpay-help">

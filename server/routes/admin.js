@@ -17,7 +17,7 @@ import { deliverPackForOrder, deliverLibraryForOrder } from '../utils/packDelive
 import { createCashfreeRefund, getCashfreeRefund } from '../utils/cashfree.js';
 import { sendRefundCode, verifyRefundCode, maskedApproverPhone } from '../utils/refundApproval.js';
 import { zoomConfigured, meetingIdFromLink, pastInstances, latestInstanceUuid, pastMeeting, pastMeetings, meetingParticipants, explainZoomError } from '../utils/zoom.js';
-import { buildInvoice, gstSplit } from '../utils/invoice.js';
+import { buildInvoice, gstSplit, invoiceUnits } from '../utils/invoice.js';
 import { makeZip } from '../utils/zip.js';
 import { RESOURCE_PACKS, CLAUDE_PLAYBOOK_PACK } from '../../src/data/resourceCatalog.js';
 import {
@@ -916,21 +916,26 @@ router.post('/paid-users', requireAdmin, async (req, res) => {
     }
 
     // The deal behind the payment: the course's list price, what this student
-    // was actually sold it for, and which instalment this payment is. Optional
+    // was actually sold it for, and how many parts it is paid in. Optional
     // — a blank stays blank rather than becoming 0 — but when given they must
     // be real numbers, or the "sold for" column becomes a place typos hide.
     const money = (v) => (v === '' || v == null ? null : Number(v));
     const actualPrice = money(b.actual_price);
     const soldPrice = money(b.sold_price);
-    const cycle = b.payment_cycle === '' || b.payment_cycle == null ? null : Number(b.payment_cycle);
+    /* How many parts the fee is paid in. This field used to be called
+       "Payment cycle", and the team filled it in with the number of parts, so
+       a first payment read as "Payment 3". A new row is always payment 1;
+       the parts are kept separately. */
+    const partsIn = b.payment_parts ?? b.payment_cycle;
+    const parts = partsIn === '' || partsIn == null ? null : Number(partsIn);
     if (actualPrice !== null && (!Number.isFinite(actualPrice) || actualPrice <= 0)) {
       return res.status(400).json({ error: 'The actual price must be a positive amount.' });
     }
     if (soldPrice !== null && (!Number.isFinite(soldPrice) || soldPrice <= 0)) {
       return res.status(400).json({ error: 'The sold price must be a positive amount.' });
     }
-    if (cycle !== null && (!Number.isInteger(cycle) || cycle < 1 || cycle > 24)) {
-      return res.status(400).json({ error: 'The payment cycle must be 1, 2, 3 …' });
+    if (parts !== null && (!Number.isInteger(parts) || parts < 1 || parts > 24)) {
+      return res.status(400).json({ error: 'The number of parts must be 1, 2, 3 …' });
     }
 
     const p = verified?.payment;
@@ -966,7 +971,8 @@ router.post('/paid-users', requireAdmin, async (req, res) => {
         ...(b.note ? { note: String(b.note).trim() } : {}),
         ...(actualPrice !== null ? { actual_price: actualPrice } : {}),
         ...(soldPrice !== null ? { sold_price: soldPrice } : {}),
-        ...(cycle !== null ? { payment_cycle: cycle } : {}),
+        payment_cycle: 1,
+        ...(parts !== null ? { payment_parts: parts } : {}),
       },
     });
     res.status(201).json({ ok: true, id: order._id, verified: Boolean(verified) });
@@ -1304,7 +1310,7 @@ function instalmentsOf(order) {
   const list = order.extra?.instalments;
   if (Array.isArray(list) && list.length) return list;
   return [{
-    cycle: Number(order.extra?.payment_cycle) || 1,
+    cycle: 1,
     amount: Number(order.amount),
     paid_at: order.paid_at || order.createdAt,
     verified: !order.extra?.manual || Boolean(order.extra?.verified),
@@ -1329,16 +1335,20 @@ async function runInvoiceJob(job) {
   try {
     const orders = await Order.find({ status: 'PAID', amount: { $gt: 0 }, 'extra.refund.status': { $ne: 'SUCCESS' } })
       .sort({ paid_at: 1, createdAt: 1 }).lean();
-    job.total = orders.length;
+    // One invoice per payment: a course paid in parts has several.
+    const work = orders.flatMap((order) => invoiceUnits(order).map((unit) => ({ order, unit })));
+    job.total = work.length;
     const files = [];
-    const csv = [['Invoice no.', 'Date', 'Name', 'Email', 'Phone', 'Course', 'Order ID', 'Taxable value', 'CGST', 'SGST', 'Total']];
-    for (const order of orders) {
-      const { bytes, number } = await buildInvoice(order);
+    const csv = [['Invoice no.', 'Date', 'Name', 'Email', 'Phone', 'Course', 'Order ID', 'Payment', 'Taxable value', 'CGST', 'SGST', 'Total']];
+    for (const { order, unit } of work) {
+      const { bytes, number, amount, paidAt } = await buildInvoice(order, unit.from + 1, unit);
       const who = String(order.customer_name || 'buyer').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
       files.push({ name: `${number.replaceAll('/', '-')}_${who}.pdf`, data: bytes });
-      const g = gstSplit(order.amount);
-      const date = new Date(order.paid_at || order.createdAt).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
-      csv.push([number, date, order.customer_name, order.customer_email, order.customer_phone, order.program, order.order_id, g.taxable, g.cgst, g.sgst, g.total]);
+      const g = gstSplit(amount);
+      const date = paidAt.toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata' });
+      const payment = unit.to - unit.from > 1 ? `${unit.from + 1}-${unit.to}` : String(unit.from + 1);
+      const orderId = unit.own === null ? order.order_id : (order.extra.instalments[unit.own].order_id || order.order_id);
+      csv.push([number, date, order.customer_name, order.customer_email, order.customer_phone, order.program, orderId, payment, g.taxable, g.cgst, g.sgst, g.total]);
       job.done += 1;
       // Let other requests through between invoices.
       await new Promise((r) => setImmediate(r));
@@ -1375,17 +1385,20 @@ router.get('/paid-users/invoices.zip/download', requireAdmin, (req, res) => {
 });
 
 /* The GST tax invoice for a paid order, as a PDF. For Menler's records only:
- * nothing is sent to the buyer. Numbered on first download (utils/invoice.js). */
+ * nothing is sent to the buyer. Numbered on first download (utils/invoice.js).
+ * ?payment=N picks a payment on a row paid in parts; each has its own. */
 router.get('/paid-users/:id/invoice', requireAdmin, async (req, res) => {
   try {
     const order = await Order.findById(req.params.id).lean();
     if (!order || order.status !== 'PAID') return res.status(404).json({ error: 'Not found.' });
     if (!(Number(order.amount) > 0)) return res.status(400).json({ error: 'This payment has no amount to invoice.' });
-    const { bytes, number } = await buildInvoice(order);
+    const n = Math.max(1, Number.parseInt(req.query.payment, 10) || 1);
+    const { bytes, number } = await buildInvoice(order, n);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="Invoice-${number.replaceAll('/', '-')}.pdf"`);
     res.send(Buffer.from(bytes));
   } catch (err) {
+    if (err.status === 404) return res.status(404).json({ error: err.message });
     console.error('admin invoice error', err);
     res.status(500).json({ error: 'Could not make the invoice.' });
   }
@@ -1424,6 +1437,14 @@ router.patch('/paid-users/:id', requireAdmin, async (req, res) => {
       const v = money(b[key]);
       if (v !== null && (!Number.isFinite(v) || v <= 0)) return res.status(400).json({ error: `The ${label} must be a positive amount.` });
       put(`extra.${key}`, v, label);
+    }
+
+    if ('payment_parts' in b) {
+      const parts = b.payment_parts === '' || b.payment_parts == null ? null : Number(b.payment_parts);
+      if (parts !== null && (!Number.isInteger(parts) || parts < 1 || parts > 24)) {
+        return res.status(400).json({ error: 'The number of parts must be 1, 2, 3 …' });
+      }
+      put('extra.payment_parts', parts, 'number of parts');
     }
 
     // Amount, date and reference: only on a hand-typed row nobody verified.
@@ -1497,8 +1518,11 @@ router.post('/paid-users/:id/instalments', requireAdmin, async (req, res) => {
     }
     if (!Number.isFinite(amount) || amount <= 0) return res.status(400).json({ error: 'A positive amount is required.' });
 
-    const list = instalmentsOf(order);
-    const cycle = Math.max(...list.map((i) => Number(i.cycle) || 0)) + 1;
+    /* Payments are numbered by position: the first is always payment 1.
+       Older rows carried the number of parts here instead, so the stored
+       numbers are rewritten as they are saved. */
+    const list = instalmentsOf(order).map((i, k) => ({ ...i, cycle: k + 1 }));
+    const cycle = list.length + 1;
     const next = [...list, { cycle, amount, ...entry, ...(b.note ? { note: String(b.note).trim().slice(0, 200) } : {}), added_at: new Date() }];
     const total = Math.round(next.reduce((t, i) => t + Number(i.amount || 0), 0) * 100) / 100;
 
@@ -1527,17 +1551,24 @@ router.delete('/paid-users/:id/instalments/:cycle', requireAdmin, async (req, re
     const order = await Order.findById(req.params.id).lean();
     if (!order) return res.status(404).json({ error: 'Not found.' });
     const list = order.extra?.instalments || [];
+    // The payment's position, 1-based: only the latest one can go.
     const cycle = Number(req.params.cycle);
     const last = list[list.length - 1];
-    if (list.length < 2 || !last || Number(last.cycle) !== cycle) {
+    if (list.length < 2 || !last || cycle !== list.length) {
       return res.status(400).json({ error: 'Only the latest instalment can be removed, and never the first payment.' });
     }
-    const next = list.slice(0, -1);
+    // An invoiced payment stays: its invoice number is already in the books.
+    const unit = invoiceUnits(order).find((u) => list.length - 1 >= u.from && list.length - 1 < u.to);
+    const issued = unit?.own === null ? order.extra?.invoice?.no : last.invoice?.no;
+    if (issued) {
+      return res.status(409).json({ error: `Payment ${cycle} is on invoice ${issued}, so it can't be removed.` });
+    }
+    const next = list.slice(0, -1).map((i, k) => ({ ...i, cycle: k + 1 }));
     const total = Math.round(next.reduce((t, i) => t + Number(i.amount || 0), 0) * 100) / 100;
     const fresh = await Order.findOneAndUpdate(
       { _id: order._id, amount: order.amount },
       {
-        $set: { amount: total, 'extra.instalments': next, 'extra.payment_cycle': Number(next[next.length - 1].cycle) || 1 },
+        $set: { amount: total, 'extra.instalments': next, 'extra.payment_cycle': next.length },
         $push: { 'extra.edit_log': { at: new Date(), what: `Removed payment ${cycle} of ₹${Number(last.amount).toLocaleString('en-IN')}` } },
       },
       { new: true },
@@ -1634,7 +1665,8 @@ router.get('/paid-users/export.csv', requireAdmin, async (req, res) => {
       { label: 'Refund note', get: (r) => r.extra?.refund?.note || '' },
       { label: 'Actual price', get: (r) => r.extra?.actual_price ?? '' },
       { label: 'Sold price', get: (r) => r.extra?.sold_price ?? '' },
-      { label: 'Payment cycle', get: (r) => r.extra?.payment_cycle ?? '' },
+      { label: 'Payments', get: (r) => (Array.isArray(r.extra?.instalments) && r.extra.instalments.length) || 1 },
+      { label: 'Paid in parts', get: (r) => r.extra?.payment_parts ?? '' },
       { label: 'Paid by', get: (r) => r.extra?.payment?.label || r.extra?.payment_method || '' },
       { label: 'EMI', get: (r) => (r.extra?.payment?.emi ? 'yes' : '') },
       { label: 'Payment detail', get: (r) => r.extra?.payment?.detail || '' },

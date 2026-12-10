@@ -51,6 +51,9 @@ const methodLabel = (r) => {
  * genuinely new there is the channel — whether that signup came from the
  * WhatsApp list or a paid Facebook ad — so a repeat is dropped and the next
  * most specific thing takes its place. */
+/** How many payments a row holds: its instalments, or the row itself. */
+const paymentCount = (r) => (Array.isArray(r?.extra?.instalments) && r.extra.instalments.length) || 1;
+
 const originOf = (r) => {
   const a = r.attribution;
   if (!a) return '';
@@ -844,7 +847,7 @@ function UsersTab() {
   const [adding, setAdding] = useState(false);
   const [addForm, setAddForm] = useState({
     name: '', email: '', phone: '', amount: '', program: '', otherProgram: '', paid_at: '', batch: '', txn_id: '', note: '',
-    actual_price: '', sold_price: '', payment_cycle: '1',
+    actual_price: '', sold_price: '', payment_parts: '1',
   });
   const [addErr, setAddErr] = useState('');
   const [saving, setSaving] = useState(false);
@@ -1056,7 +1059,7 @@ function UsersTab() {
         amount: Number(addForm.amount),
         actual_price: addForm.actual_price === '' ? '' : Number(addForm.actual_price),
         sold_price: addForm.sold_price === '' ? '' : Number(addForm.sold_price),
-        payment_cycle: addForm.payment_cycle === '' ? '' : Number(addForm.payment_cycle),
+        payment_parts: addForm.payment_parts === '' ? '' : Number(addForm.payment_parts),
         reference: manualMode ? '' : ref.trim(),
         unverified: manualMode,   // the server refuses a blank reference without this
       });
@@ -1213,12 +1216,14 @@ function UsersTab() {
                   {refundState(r) === 'failed' && (
                     <span className="admin-subline" title={r.extra.refund.error || r.extra.refund.status_description || ''}>Refund failed</span>
                   )}
-                  {/* Which instalment, and of what deal — only on rows that
-                      recorded one. */}
-                  {r.extra?.payment_cycle && (
+                  {/* How many payments so far, and of what deal — only on rows
+                      paid in parts or with a deal recorded. Counted from the
+                      payments themselves: the stored cycle on older rows holds
+                      the number of parts, not the payment number. */}
+                  {(paymentCount(r) > 1 || r.extra?.payment_parts > 1 || r.extra?.sold_price) && (
                     <span className="admin-subline"
                       title={r.extra?.actual_price ? `List price ₹${r.extra.actual_price.toLocaleString('en-IN')}` : ''}>
-                      Payment {r.extra.payment_cycle}
+                      Payment {paymentCount(r)}{r.extra?.payment_parts > 1 ? ` of ${r.extra.payment_parts}` : ''}
                       {r.extra?.sold_price ? ` · sold ₹${r.extra.sold_price.toLocaleString('en-IN')}` : ''}
                       {r.extra?.sold_price > r.amount ? ` · ₹${(r.extra.sold_price - r.amount).toLocaleString('en-IN')} due` : ''}
                     </span>
@@ -1269,9 +1274,18 @@ function UsersTab() {
                     onClick={(e) => { e.stopPropagation(); setEditRow(r); }}>
                     Edit
                   </button>
-                  <button type="button" className="admin-refundbtn" title="Download the GST tax invoice (for our records; not sent to the buyer)"
-                    onClick={(e) => { e.stopPropagation(); adminApi.downloadInvoice(r._id).catch((err) => alert(err.message)); }}>
-                    Invoice
+                  {/* Paid in parts: each payment has its own invoice, so this
+                      opens the payments, where each one has its download. */}
+                  <button type="button" className="admin-refundbtn"
+                    title={paymentCount(r) > 1
+                      ? 'Each payment has its own GST invoice. Opens the payments to download them.'
+                      : 'Download the GST tax invoice (for our records; not sent to the buyer)'}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (paymentCount(r) > 1) setEditRow(r);
+                      else adminApi.downloadInvoice(r._id).catch((err) => alert(err.message));
+                    }}>
+                    {paymentCount(r) > 1 ? 'Invoices' : 'Invoice'}
                   </button>
                   {canRefund(r) && (
                     <button type="button" className="admin-refundbtn" title="Send this payment back through Cashfree"
@@ -1317,7 +1331,8 @@ function UsersTab() {
             ...(selected.extra?.sold_price ? [['Sold price', `₹${selected.extra.sold_price.toLocaleString('en-IN')}`
               + (selected.extra?.actual_price && selected.extra.sold_price < selected.extra.actual_price
                 ? ` (₹${(selected.extra.actual_price - selected.extra.sold_price).toLocaleString('en-IN')} off)` : '')]] : []),
-            ...(selected.extra?.payment_cycle ? [['Payment cycle', `Payment ${selected.extra.payment_cycle}`]] : []),
+            ...(paymentCount(selected) > 1 || selected.extra?.payment_parts > 1
+              ? [['Payments', `${paymentCount(selected)}${selected.extra?.payment_parts > 1 ? ` of ${selected.extra.payment_parts}` : ''}`]] : []),
             ['Status', selected.status],
             ['Via', selected.extra?.manual
               ? `Cashfree payment link${selected.extra?.verified ? ' — verified against Cashfree' : ' — never verified'}`
@@ -1741,14 +1756,14 @@ function UsersTab() {
                     </em>
                   )}
                 </label>
-                <label className="admin-field"><span>Payment cycle</span>
-                  <select className="admin-search" value={addForm.payment_cycle}
-                    onChange={(e) => setF('payment_cycle', e.target.value)}>
+                <label className="admin-field"><span>Paid in how many parts?</span>
+                  <select className="admin-search" value={addForm.payment_parts}
+                    onChange={(e) => setF('payment_parts', e.target.value)}>
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={String(n)}>{n}{n === 1 ? ' — first payment' : ''}</option>
+                      <option key={n} value={String(n)}>{n === 1 ? '1 — paid in full' : `${n} parts`}</option>
                     ))}
                   </select>
-                  <em className="admin-field-hint">Which instalment this payment is — 1, 2, 3 …</em>
+                  <em className="admin-field-hint">This payment is part 1. Record the later parts with Edit → Add payment on this row.</em>
                 </label>
               </div>
 

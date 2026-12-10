@@ -9,6 +9,14 @@
  * Each order is numbered once, the first time its invoice is made, from a
  * counter per financial year (MNLR/26-27/000001). The number is stored on the
  * order, so downloading again gives the same invoice.
+ *
+ * A course paid in parts gets an invoice per payment. The row's own invoice
+ * (extra.invoice) is for payment 1, and every later payment gets its own
+ * number on its instalment (extra.instalments[i].invoice). An invoice issued
+ * before this, while the row already held several payments, was made for all
+ * of them, so it keeps covering exactly those (extra.invoice.covers, or worked
+ * out from its issue date): an issued number never changes its amount, and
+ * only payments added after it get invoices of their own.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,25 +41,83 @@ function fiscalYear(d) {
   return `${String(start).slice(2)}-${String(start + 1).slice(2)}`;
 }
 
-/** The order's invoice number, minting one on first use. */
-async function invoiceNumberFor(order) {
-  if (order.extra?.invoice?.no) return order.extra.invoice;
-  const fy = fiscalYear(new Date(order.paid_at || order.createdAt));
+/** The next number in a financial year's sequence. */
+async function nextNumber(date) {
+  const fy = fiscalYear(new Date(date));
   const counter = await mongoose.connection.collection('counters').findOneAndUpdate(
     { _id: `invoice:${fy}` },
     { $inc: { seq: 1 } },
     { upsert: true, returnDocument: 'after' },
   );
   const seq = (counter?.value ?? counter)?.seq;
-  const invoice = { no: `MNLR/${fy}/${String(seq).padStart(6, '0')}`, issued_at: new Date() };
-  // Only the first writer wins, so two clicks at once cannot number an order twice.
+  return `MNLR/${fy}/${String(seq).padStart(6, '0')}`;
+}
+
+/** The payments on a row, in order: its instalments, or the row itself. */
+export function paymentsOf(order) {
+  const list = order.extra?.instalments;
+  if (Array.isArray(list) && list.length) return list;
+  return [{
+    amount: Number(order.amount),
+    paid_at: order.paid_at || order.createdAt,
+    order_id: order.order_id,
+    cf_payment_id: order.extra?.cf_payment_id,
+    txn_id: order.extra?.txn_id,
+  }];
+}
+
+/** How many of the row's payments its own invoice is for. */
+function rowInvoiceCovers(order, payments) {
+  const inv = order.extra?.invoice;
+  if (!inv?.no) return 1;
+  if (Number(inv.covers) >= 1) return Math.min(Number(inv.covers), payments.length);
+  // Issued before invoices went per payment: it was made for every payment
+  // the row held at that moment.
+  const issued = new Date(inv.issued_at || 0).getTime();
+  const held = payments.filter((p) => new Date(p.added_at || p.paid_at || 0).getTime() <= issued).length;
+  return Math.max(1, held);
+}
+
+/**
+ * The invoices a row has, in order. Each covers payments [from, to); `own` is
+ * the instalment index that carries its number, or null for the row's invoice.
+ */
+export function invoiceUnits(order) {
+  const payments = paymentsOf(order);
+  const covers = rowInvoiceCovers(order, payments);
+  const units = [{ own: null, from: 0, to: covers }];
+  for (let i = covers; i < payments.length; i += 1) units.push({ own: i, from: i, to: i + 1 });
+  return units;
+}
+
+/** The invoice that covers payment n (1-based), or null. */
+export const unitForPayment = (order, n) => invoiceUnits(order).find((u) => n - 1 >= u.from && n - 1 < u.to) || null;
+
+/** The invoice's number, minting one on first use. */
+async function invoiceNumberFor(order, unit) {
+  if (unit.own === null) {
+    if (order.extra?.invoice?.no) return order.extra.invoice;
+    const invoice = { no: await nextNumber(order.paid_at || order.createdAt), issued_at: new Date(), covers: 1 };
+    // Only the first writer wins, so two clicks at once cannot number an order twice.
+    const saved = await Order.findOneAndUpdate(
+      { _id: order._id, 'extra.invoice.no': { $exists: false } },
+      { $set: { 'extra.invoice': invoice } },
+      { new: true },
+    ).lean();
+    if (saved) return invoice;
+    return (await Order.findById(order._id).lean()).extra.invoice;
+  }
+  const i = unit.own;
+  const payment = order.extra.instalments[i];
+  if (payment.invoice?.no) return payment.invoice;
+  const invoice = { no: await nextNumber(payment.paid_at || order.paid_at || order.createdAt), issued_at: new Date() };
   const saved = await Order.findOneAndUpdate(
-    { _id: order._id, 'extra.invoice.no': { $exists: false } },
-    { $set: { 'extra.invoice': invoice } },
+    { _id: order._id, [`extra.instalments.${i}.invoice.no`]: { $exists: false } },
+    { $set: { [`extra.instalments.${i}.invoice`]: invoice } },
     { new: true },
   ).lean();
   if (saved) return invoice;
-  return (await Order.findById(order._id).lean()).extra.invoice;
+  return (await Order.findById(order._id).lean()).extra.instalments[i].invoice;
 }
 
 /** The GST split of a GST-inclusive amount. */
@@ -91,12 +157,32 @@ function courseName(order) {
   return String(order.program || 'Course').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-/** Builds the invoice PDF for a paid order. Returns { bytes, number }. */
+/**
+ * Builds the invoice PDF for payment `n` (1-based) of a paid order, or for
+ * the given unit. Returns { bytes, number, amount, paidAt }.
+ */
 // The layout follows the approved sample (an A4 page drawn at 794×1123px):
 // positions below are in that page's pixels and converted to PDF points.
-export async function buildInvoice(order) {
-  const invoice = await invoiceNumberFor(order);
-  const { total, taxable, cgst, sgst, tax } = gstSplit(order.amount);
+export async function buildInvoice(order, n = 1, givenUnit = null) {
+  const unit = givenUnit || unitForPayment(order, n);
+  if (!unit) throw Object.assign(new Error(`This row has no payment ${n}.`), { status: 404 });
+  const invoice = await invoiceNumberFor(order, unit);
+  const payments = paymentsOf(order);
+  const covered = payments.slice(unit.from, unit.to);
+  const first = covered[0];
+  // The row's own invoice keeps reading the row, as it always has; a later
+  // payment's invoice reads that payment.
+  const own = unit.own !== null;
+  const amount = covered.reduce((t, p) => t + Number(p.amount || 0), 0);
+  const { total, taxable, cgst, sgst, tax } = gstSplit(amount);
+  const paidOn = own ? (first.paid_at || order.paid_at || order.createdAt) : (order.paid_at || order.createdAt);
+  const orderId = own ? (first.order_id || order.order_id) : order.order_id;
+  /* Which payments this is, when the course is paid in parts. */
+  const partLabel = payments.length < 2 && !order.extra?.payment_parts
+    ? ''
+    : unit.to - unit.from > 1
+      ? `Payments ${unit.from + 1}–${unit.to}`
+      : `Payment ${unit.from + 1}${order.extra?.payment_parts > 1 ? ` of ${order.extra.payment_parts}` : ''}`;
 
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -185,8 +271,8 @@ export async function buildInvoice(order) {
   // the value column. A value wider than its column (a Cashfree order ID) wraps.
   const rows = [
     ['Invoice no.', invoice.no],
-    ['Invoice date', day(order.paid_at || order.createdAt)],
-    ['Order ID', order.order_id],
+    ['Invoice date', day(paidOn)],
+    ['Order ID', orderId],
     ['Place of supply', `${COMPANY.state} (${COMPANY.stateCode})`],
   ].map(([k, v]) => [k, wrap(v, medium, 11.5, 200)]);
   const valueCol = Math.max(...rows.flatMap(([, ls]) => ls.map((l) => medium.widthOfTextAtSize(l, 11.5 * K) / K)));
@@ -205,10 +291,10 @@ export async function buildInvoice(order) {
   const boxH = 129;
   const boxW = (R - L - 18) / 2;
   const bx2 = L + boxW + 18;
-  const paidAt = new Date(order.paid_at || order.createdAt);
+  const paidAt = new Date(paidOn);
   const time = paidAt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).toUpperCase();
-  const ref = order.extra?.cf_payment_id || order.extra?.txn_id;
-  const method = order.extra?.payment_method || order.extra?.payment?.label || 'Online';
+  const ref = own ? (first.cf_payment_id || first.txn_id) : (order.extra?.cf_payment_id || order.extra?.txn_id);
+  const method = (own && first.method) || order.extra?.payment_method || order.extra?.payment?.label || 'Online';
   rect(L, boxTop, boxW, boxH, C.box, 10);
   rect(bx2, boxTop, boxW, boxH, C.box, 10);
   T('B I L L E D   T O', L + 16, boxTop + 28, 10, { font: bold, color: C.violet });
@@ -240,11 +326,12 @@ export async function buildInvoice(order) {
   const descLines = wrap(courseName(order), medium, 12.5, 360);
   descLines.forEach((l, i) => T(l, cols.desc, rowY + i * 16, 12.5, { font: medium, color: C.ink }));
   const subY = rowY + descLines.length * 16 + 1;
-  if (order.extra?.batch) T(`Batch: ${order.extra.batch}`, cols.desc, subY, 11, { color: C.muted });
+  const subLine = [order.extra?.batch ? `Batch: ${order.extra.batch}` : '', partLabel].filter(Boolean).join('  ·  ');
+  if (subLine) T(subLine, cols.desc, subY, 11, { color: C.muted });
   T(SAC, cols.sac, rowY, 12.5, { color: C.ink });
   T('1', cols.qty, rowY, 12.5, { color: C.ink });
   M(taxable, cols.amt, rowY, 12.5, { color: C.ink, align: 'right' });
-  const rowBottom = (order.extra?.batch ? subY : rowY) + 22;
+  const rowBottom = (subLine ? subY : rowY) + 22;
   hline(L, R, rowBottom, 1, C.line);
 
   // ── Totals: the taxable value, the two taxes, and the total in a violet bar.
@@ -278,5 +365,5 @@ export async function buildInvoice(order) {
   T('Menler Learning Systems Pvt Ltd', L, 1093, 10.5, { color: C.muted });
   T(`Questions? ${COMPANY.email}`, R, 1093, 10.5, { color: C.muted, align: 'right' });
 
-  return { bytes: await pdf.save(), number: invoice.no };
+  return { bytes: await pdf.save(), number: invoice.no, amount: total, paidAt };
 }
