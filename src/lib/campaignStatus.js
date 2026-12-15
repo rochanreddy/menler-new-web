@@ -56,8 +56,9 @@ export const CANCELLED_CAMPAIGNS = new Set(['ai-for-modern-work-and-careers']);
 // registrations and says the class is postponed (not closed), and /events
 // leaves them out until the new date is set. To bring one back: put the new
 // date in the CMS and take its slug out of this list.
-// Build Your First RAG Application (was 24 Oct 2026) — postponed on the day.
-export const POSTPONED_CAMPAIGNS = new Set(['build-your-first-rag-application']);
+// None at the moment. Build Your First RAG Application (was 24 Oct 2026) is
+// back on, for 20 December 2026.
+export const POSTPONED_CAMPAIGNS = new Set([]);
 
 // A campaign page stops taking registrations once its session has run (or was
 // called off). `session` is anything with the campaign's `date` and `time`.
