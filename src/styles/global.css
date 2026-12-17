@@ -5052,3 +5052,13 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
   .fde-guide-grid { grid-template-columns: 1fr; }
   .fde-guide-card { padding: 16px 16px 18px; }
 }
+
+/* Home hero stats: all five in one row on phones. Columns take the width their
+   own label needs, so the two-line labels stay two lines where they fit. */
+@media (max-width: 760px) {
+  .hero-metrics-label + .hero-stats { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 0 6px; }
+}
+@media (max-width: 540px) {
+  .hero-metrics-label + .hero-stats .hero-stat-num { font-size: 22px !important; }
+  .hero-metrics-label + .hero-stats .hero-stat-lbl { font-size: clamp(8.5px, 2.5vw, 11px); line-height: 1.35; }
+}
