@@ -66,6 +66,7 @@ export default function Footer() {
             <li><FooterLink to="/kickstarter">Gen AI Kickstarter</FooterLink></li>
             <li><FooterLink to="/generalist">AI Generalist Fellowship</FooterLink></li>
             <li><FooterLink to={FDE_PATH}>AI FDE Fellowship</FooterLink></li>
+            <li><FooterLink to="/courses">Compare courses</FooterLink></li>
           </ul>
         </div>
         <div>
@@ -74,6 +75,7 @@ export default function Footer() {
             <li><FooterLink to="/aptitude">AI Aptitude Test</FooterLink></li>
             <li><FooterLink to="/resources">Library</FooterLink></li>
             <li><FooterLink to="/events">Events</FooterLink></li>
+            <li><a href="https://lms.menler.in">Student login</a></li>
           </ul>
         </div>
         <div>

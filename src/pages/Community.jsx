@@ -1,17 +1,10 @@
 import Seo from '../components/common/Seo';
 import Footer from '../components/layout/Footer';
 import MenlerCommunitySection from '../components/common/MenlerCommunitySection';
+import { COMMUNITY_PERKS as PERKS } from '../data/pageCopy';
 
 // Standalone, indexable community landing page (/community). Linkable from ads,
 // emails and socials — the WhatsApp community join is the primary CTA.
-const PERKS = [
-  { t: 'Updates & announcements', d: 'Cohort news, new programs, workshops and events — you hear it here first.' },
-  { t: 'Free resources', d: 'Prompt packs, playbooks, tool guides and question banks, shared regularly.' },
-  { t: 'Peer support', d: 'Ask questions and learn alongside students, professionals and builders.' },
-  { t: 'Mentor tips', d: 'Practical answers and pointers from people who use AI every day.' },
-  { t: 'Events & workshops', d: 'Live sessions, AMAs and hands-on workshops to sharpen your AI skills.' },
-  { t: 'Opportunities', d: 'Internships, projects and hiring updates from our partner network.' },
-];
 
 export default function Community() {
   return (
@@ -24,7 +17,7 @@ export default function Community() {
       />
       <section className="section" style={{ paddingTop: 56, paddingBottom: 40 }}>
         <p className="section-label" style={{ textAlign: 'center' }}>Community</p>
-        <h2 className="section-h2" style={{ textAlign: 'center' }}>Join the <em>Menler community.</em></h2>
+        <h1 className="section-h2" style={{ textAlign: 'center' }}>Join the <em>Menler community.</em></h1>
         <p className="section-sub" style={{ textAlign: 'center', margin: '0 auto 28px' }}>
           A space for learners, professionals and builders growing their AI skills together —
           updates, resources and support across all our channels.

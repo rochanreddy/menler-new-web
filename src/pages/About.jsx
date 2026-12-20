@@ -3,19 +3,13 @@ import { useLocation } from 'react-router-dom';
 import CtaBanner from '../components/common/CtaBanner';
 import Footer from '../components/layout/Footer';
 import Seo from '../components/common/Seo';
+import FaqList from '../components/common/FaqList';
 import MentorsRail from '../components/common/MentorsRail';
 import MenlerCommunitySection from '../components/common/MenlerCommunitySection';
 import MenlerWordmark from '../components/common/MenlerWordmark';
 import { useApply } from '../components/common/ApplyContext';
+import { ABOUT_FAQS, ABOUT_VALUES as VALUES } from '../data/pageCopy';
 
-const VALUES = [
-  { title: 'Depth over breadth', desc: 'Master one AI ecosystem deeply instead of skimming dozens of tools.' },
-  { title: 'Outcomes over completion', desc: 'Learning only matters when it translates into real career outcomes.' },
-  { title: 'Specificity over vagueness', desc: 'We teach practical AI skills, not generic AI buzzwords.' },
-  { title: 'Domain-first thinking', desc: 'AI creates value only when paired with deep domain expertise.' },
-  { title: 'Fellows, not students', desc: 'Builders contribute, collaborate, and raise the bar together.' },
-  { title: 'The era is now', desc: 'The best time to become AI-native is today, not someday.' },
-];
 
 export default function About() {
   const openApply = useApply();
@@ -105,6 +99,13 @@ export default function About() {
       </section>
 
       <MenlerCommunitySection className="menler-community--page" />
+
+      {/* ── WHO MENLER IS ── */}
+      <section className="section" style={{ background: 'white' }}>
+        <p className="section-label">About the company</p>
+        <h2 className="section-h2">What is <em>Menler?</em></h2>
+        <FaqList items={ABOUT_FAQS} headings />
+      </section>
 
       {/* ── WORKING WITH US ── */}
       <section id="working-with-us" className="section" style={{ background: 'white' }}>

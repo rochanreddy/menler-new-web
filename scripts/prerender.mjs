@@ -17,6 +17,8 @@ import { DOMAIN_TRACKS, GENERALIST_WEEKS, KICKSTARTER_DAYS, KICKSTARTER_MODULES 
 import { RESOURCE_PACKS } from '../src/data/resourceCatalog.js';
 import { HIRING_COMPANIES } from '../src/data/hiringCompanies.js';
 import { FDE_PHASES, FDE_AUDIENCE, FDE_HIGHLIGHTS, FDE_START, FDE_SEO, FDE_GUIDE } from '../src/data/fdeCurriculum.js';
+import { COURSES, COURSES_SEO, COURSES_FAQS, COURSES_UPDATED } from '../src/data/coursesData.js';
+import { ABOUT_FAQS, ABOUT_STORY, ABOUT_VALUES, COMMUNITY_PERKS, APTITUDE_CARDS, APTITUDE_DOMAINS } from '../src/data/pageCopy.js';
 import { BLOG_POSTS as FILE_POSTS } from '../src/data/blogData.js';
 
 const SITE = 'https://menler.in';
@@ -157,6 +159,23 @@ const PROGRAM_LIST = {
   ].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, url: SITE + path })),
 };
 
+// { title, desc } copy under a heading, as plain HTML.
+function copyHtml(heading, items) {
+  return `<h2>${esc(heading)}</h2>` + items.map((x) => `<h3>${esc(x.title ?? x.t)}</h3><p>${esc(x.desc ?? x.d)}</p>`).join('');
+}
+
+// /courses: the comparison as a real table, plus who each course suits.
+function coursesHtml() {
+  const keys = Object.keys(COURSES[0].rows);
+  return (
+    '<h2>Compare Menler courses</h2><table><thead><tr><th></th>' +
+    COURSES.map((c) => `<th><a href="${c.path}">${esc(c.name)}</a></th>`).join('') + '</tr></thead><tbody>' +
+    `<tr><th>Choose it if</th>${COURSES.map((c) => `<td>${esc(c.pick)}</td>`).join('')}</tr>` +
+    keys.map((k) => `<tr><th>${esc(k)}</th>${COURSES.map((c) => `<td>${esc(c.rows[k])}</td>`).join('')}</tr>`).join('') +
+    `</tbody></table><p>Last updated ${COURSES_UPDATED.label}.</p>`
+  );
+}
+
 // Routes --------------------------------------------------------------------
 const STATIC_ROUTES = [
   {
@@ -267,6 +286,7 @@ const STATIC_ROUTES = [
     keywords: 'menler aptitude, menler aptitude test, menler AI aptitude test, menler.in aptitude, menler AI test, AI aptitude test, AI readiness test, AI test, AI assessment, free AI test, AI generalist mock test, AI engineering mock test, AI workflow aptitude test, AI beginner assessment test, Claude API engineering test, agentic AI engineering test, AI skills assessment, AI career test',
     h1: 'Menler AI Aptitude Test',
     intro: 'The Menler AI Aptitude Test is a free AI readiness assessment — get a personalised score, a learning roadmap, and program recommendations. No signup to start.',
+    extraHtml: copyHtml('What this test is and why it matters', APTITUDE_CARDS) + `<h2>Choose your domain</h2><p>Each test has 10 questions and takes about 10 minutes.</p><ul>${APTITUDE_DOMAINS.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'Quiz', name: 'AI Aptitude Test', about: 'AI readiness assessment', educationalLevel: 'Beginner to Advanced', provider: ORG },
       crumbs([{ name: 'Home', path: '/' }, { name: 'AI Aptitude Test', path: '/aptitude' }]),
@@ -321,6 +341,7 @@ const STATIC_ROUTES = [
     keywords: 'Menler community, AI community India, AI learning community, WhatsApp AI group, Claude AI community',
     h1: 'Join the Menler community',
     intro: 'A space for learners, professionals and builders growing their AI skills together — updates, resources and support across all our channels.',
+    extraHtml: copyHtml('What you get', COMMUNITY_PERKS),
     jsonLd: [crumbs([{ name: 'Home', path: '/' }, { name: 'Community', path: '/community' }])],
   },
   {
@@ -338,8 +359,25 @@ const STATIC_ROUTES = [
     description: "Menler is India's Claude-native AI learning company. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists.",
     keywords: 'About Menler, About Menler AI, AI learning company India, Menler AI, AI-native workforce, AI fellowship India',
     h1: 'About Menler',
-    intro: "Menler is India's Claude-native AI learning company. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists.",
-    jsonLd: [crumbs([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }])],
+    intro: "Menler is an AI learning company based in Bengaluru, India, that runs live, online AI courses for students and professionals. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists.",
+    extraHtml: copyHtml('Why we built Menler', ABOUT_STORY) + copyHtml('What we stand for', ABOUT_VALUES),
+    faqs: ABOUT_FAQS,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Menler', url: `${SITE}/about`, about: { '@id': ORG_ID }, publisher: ORG },
+      faqOf(ABOUT_FAQS),
+      crumbs([{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]),
+    ],
+  },
+  {
+    path: '/courses', file: 'courses.html', nav: 'Compare Menler courses',
+    title: COURSES_SEO.title,
+    description: COURSES_SEO.description,
+    keywords: COURSES_SEO.keywords,
+    h1: 'Menler courses',
+    intro: COURSES_SEO.intro,
+    extraHtml: coursesHtml(),
+    faqs: COURSES_FAQS,
+    jsonLd: [PROGRAM_LIST, faqOf(COURSES_FAQS), crumbs([{ name: 'Home', path: '/' }, { name: 'Menler courses', path: '/courses' }])],
   },
   {
     // Held back from search while the blog is still being trialled. noindex
@@ -391,7 +429,7 @@ const blogPosting = (p) => ({
 // Full article text (with real heading structure) for the crawler fallback —
 // this is what AI answer engines lift answers from. (Local escape helper:
 // escText below is declared after this module-level code runs.)
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); } // hoisted: route data above uses it
 const escA = (s) => esc(s).replace(/"/g, '&quot;');
 const blogBodyHtml = (p) =>
   (p.body || [])
@@ -844,11 +882,35 @@ console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} st
 // Sitemap ------------------------------------------------------------------
 // Auto-generated from the SAME ROUTES list, so every prerendered indexable page
 // is always listed — no hand-maintained sitemap to drift out of sync. noindex
-// routes (e.g. /outcomes) are excluded; lastmod is the build date (always fresh).
+// routes (e.g. /outcomes) are excluded.
+//
+// lastmod is the day the page's content last changed, kept by hand. It used to
+// be the build date, which told search engines all pages changed on every
+// deploy; Google only trusts lastmod when it is accurate. A page with no date
+// here gets no lastmod, which is better than a wrong one.
 const today = new Date().toISOString().slice(0, 10);
+const LAST_CHANGED = {
+  '/': '2026-12-20',
+  '/generalist': '2026-12-04',
+  '/ai-engineering': '2026-11-02',
+  '/kickstarter': '2026-11-02',
+  '/courses': COURSES_UPDATED.iso,
+  '/aptitude': '2026-12-20',
+  '/about': '2026-12-20',
+  '/community': '2026-12-20',
+  '/resources': '2026-10-21',
+  '/projects': '2026-07-17',
+};
+const lastChanged = (path) => {
+  if (LAST_CHANGED[path]) return LAST_CHANGED[path];
+  if (path.startsWith('/projects/')) return LAST_CHANGED['/projects'];
+  if (path.startsWith('/policy/')) return '2026-06-10';
+  if (path.startsWith('/blog/')) return BLOG_POSTS.find((p) => path === `/blog/${p.slug}`)?.datePublished?.slice(0, 10);
+  return null;
+};
 const sitemapMeta = (path) => {
   if (path === '/') return { priority: '1.0', changefreq: 'weekly' };
-  if (['/generalist', '/ai-engineering', '/kickstarter'].includes(path)) return { priority: '0.9', changefreq: 'weekly' };
+  if (['/generalist', '/ai-engineering', '/kickstarter', '/courses'].includes(path)) return { priority: '0.9', changefreq: 'weekly' };
   if (['/aptitude', '/resources'].includes(path)) return { priority: '0.8', changefreq: 'weekly' };
   if (path === '/blog') return { priority: '0.6', changefreq: 'weekly' };
   if (path.startsWith('/blog/')) return { priority: '0.5', changefreq: 'monthly' };
@@ -860,11 +922,54 @@ const sitemapUrls = ROUTES
   .filter((r) => !r.noindex)
   .map((r) => {
     const { priority, changefreq } = sitemapMeta(r.path);
-    return `  <url><loc>${SITE}${r.path}</loc><lastmod>${today}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
+    return `  <url><loc>${SITE}${r.path}</loc>${lastChanged(r.path) ? `<lastmod>${lastChanged(r.path)}</lastmod>` : ''}<changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
   });
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.join('\n')}\n</urlset>\n`;
 writeFileSync(join(DIST, 'sitemap.xml'), sitemap, 'utf8');
 console.log(`✓ Generated sitemap.xml with ${sitemapUrls.length} indexable URLs (auto-synced with prerender).`);
+
+/* ── Markdown versions ───────────────────────────────────────────────────────
+ * The same text as each page's crawlable HTML, as /about.md and so on (the
+ * homepage is /index.md). Coding agents prefer Markdown. Google ignores these,
+ * and vercel.json marks them noindex so they never compete with the pages. */
+const unescape = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+const inline = (h) => unescape(h
+  .replace(/<a [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (_m, u, t) => `[${t}](${u.startsWith('/') ? SITE + u : u})`)
+  .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const tableMd = (h) => {
+  const rows = [...h.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => inline(c[1]).replace(/\|/g, '/')));
+  const line = (r) => `| ${r.join(' | ')} |`;
+  return [line(rows[0]), line(rows[0].map(() => '---')), ...rows.slice(1).map(line)].join('\n');
+};
+const toMarkdown = (h) => [...h.matchAll(/<table[\s\S]*?<\/table>|<h([1-6])[^>]*>([\s\S]*?)<\/h\1>|<li[^>]*>([\s\S]*?)<\/li>|<p[^>]*>([\s\S]*?)<\/p>|<blockquote[^>]*>([\s\S]*?)<\/blockquote>/g)]
+  .map((m) => {
+    if (m[0].startsWith('<table')) return tableMd(m[0]);
+    if (m[1]) return `${'#'.repeat(Number(m[1]))} ${inline(m[2])}`;
+    if (m[3] !== undefined) return `- ${inline(m[3])}`;
+    return inline(m[4] ?? m[5]);
+  }).join('\n\n').replace(/(^- .*)\n\n(?=- )/gm, '$1\n') + '\n';
+const mdPath = (path) => (path === '/' ? '/index.md' : `${path}.md`);
+const mdRoutes = ROUTES.filter((r) => !r.noindex);
+for (const route of mdRoutes) {
+  const out = join(DIST, mdPath(route.path));
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `${toMarkdown(fallback(route))}\nSource: ${SITE}${route.path}\n`, 'utf8');
+}
+console.log(`✓ Generated ${mdRoutes.length} Markdown versions.`);
+
+/* ── app.html ────────────────────────────────────────────────────────────────
+ * What vercel.json serves for an address with no file of its own: campaign
+ * pages, /admin, reports, and typos. It used to be index.html, whose canonical
+ * says "this is the homepage" — so every campaign page told crawlers it was a
+ * copy of the homepage. This shell names no page; <Seo> fills the tags in. */
+const shell = readFileSync(join(DIST, 'index.html'), 'utf8')
+  .replace(/<div id="root">[\s\S]*?<\/main><\/div>/, '<div id="root"></div>')
+  .replace(/\s*<link rel="canonical"[^>]*>/i, '')
+  .replace(/\s*<link rel="alternate" hreflang[^>]*>/gi, '')
+  .replace(/\s*<meta property="og:url"[^>]*>/i, '')
+  .replace(/\s*<script type="application\/ld\+json">(?!\s*\{\s*"@context": "https:\/\/schema\.org",\s*"@graph")[\s\S]*?<\/script>/g, '');
+if (/rel="canonical"|<main/.test(shell) || !shell.includes('<div id="root"></div>')) throw new Error('app.html: homepage content left in the shell');
+writeFileSync(join(DIST, 'app.html'), shell, 'utf8');
 
 /* ── llms.txt / llms-full.txt ────────────────────────────────────────────────
  * Answer engines read a site rather than rank it, and they don't run
@@ -885,7 +990,7 @@ const llmsHead = `# Menler
 
 Its programmes: the AI Generalist Fellowship — a no-code course for becoming an AI generalist, also called the Menler Generalist program; the Gen AI Kickstarter — a 14-day AI course for beginners, also called the Menler Kickstarter or AI Kickstarter; and the AI FDE Fellowship for developers.
 
-The Gen AI Kickstarter is an AI course. It is not connected to Kickstarter, the crowdfunding platform.
+The Gen AI Kickstarter is an AI course. It is not connected to Kickstarter, the crowdfunding platform. Menler is also not related to Mindler, the career counselling company.
 
 Menler focuses on depth over breadth and outcomes over completion: learners ship real AI assets (workflows, agents, RAG apps) rather than only watching lectures. Every programme is live, cohort-based and delivered online from India.
 `;
@@ -895,12 +1000,14 @@ const llmsTxt = `${llmsHead}
 ${PROGRAM_FACTS.map(([name, path, desc]) => `- [${name}](${SITE}${path}): ${desc}`).join('\n')}
 
 ## Free tools & resources
-- [AI Aptitude Test](${SITE}/aptitude): A free 15-question AI-readiness assessment with a personalised score and learning roadmap. No signup to start.
+- [AI Aptitude Test](${SITE}/aptitude): A free 10-question AI-readiness assessment, with a separate test for each of nine domains, with a personalised score and learning roadmap. No signup to start.
 - [Library / Resources](${SITE}/resources): Free AI learning resources — a Claude prompt library, AI tool guides, templates, cheat sheets and an AI glossary.
 - [Community](${SITE}/community): The Menler community on WhatsApp — updates, resources and support.
 - [Events](${SITE}/events): Live workshops and sessions, with recordings and downloadable resources.
 
 ## About
+- [Compare Menler courses](${SITE}/courses): ${COURSES_SEO.intro}
+- [Student login](https://lms.menler.in): Where enrolled students log in for classes, recordings, assignments and certificates.
 - [About Menler](${SITE}/about): Menler's vision, approach and team.
 - [What learners build](${SITE}/projects): Real projects shipped by Menler learners across domains.
 
@@ -912,6 +1019,9 @@ ${BLOG_POSTS.filter((p) => p.body).map((p) => `- [${p.title}](${SITE}/blog/${p.s
 - Email: support@menler.in
 - LinkedIn: https://www.linkedin.com/company/menler/
 - Instagram: https://www.instagram.com/menler.in
+
+## Markdown versions
+Every page above is also plain Markdown: add .md to its address, for example ${SITE}/courses.md. The homepage is ${SITE}/index.md.
 
 ## Optional
 - [Privacy policy](${SITE}/policy/privacy)
@@ -956,6 +1066,10 @@ ${faqSection('AI Generalist Fellowship (Claude AI Generalist)', GENERALIST_FAQS)
 ${faqSection('AI FDE Fellowship (AI Forward Deployed Engineer)', ENGINEERING_FAQS)}
 
 ${faqSection('Gen AI Kickstarter (AI Kickstarter)', KICKSTARTER_FAQS)}
+
+${faqSection('Choosing a Menler course', COURSES_FAQS)}
+
+${faqSection('About the company', ABOUT_FAQS)}
 
 ${BLOG_PUBLIC ? `## Articles
 ${BLOG_POSTS.filter((p) => p.body).map(postSection).join('\n')}

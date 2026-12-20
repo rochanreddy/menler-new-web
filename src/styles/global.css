@@ -5062,3 +5062,14 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
   .hero-metrics-label + .hero-stats .hero-stat-num { font-size: 22px !important; }
   .hero-metrics-label + .hero-stats .hero-stat-lbl { font-size: clamp(8.5px, 2.5vw, 11px); line-height: 1.35; }
 }
+
+/* /courses */
+.co-wrap { max-width: 860px; margin: 0 auto; }
+.co-text { font-size: 15px; line-height: 1.65; color: var(--ink); max-width: 68ch; margin-top: 12px; }
+.co-text a { color: var(--specialist); }
+.co-scroll { overflow-x: auto; margin-top: 18px; }
+.co-table { width: 100%; min-width: 720px; border-collapse: collapse; background: #fff; border: 1px solid rgba(38,33,92,0.1); font-size: 14px; line-height: 1.5; color: var(--ink); }
+.co-table th, .co-table td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(38,33,92,0.1); }
+.co-table tbody th { width: 110px; font-weight: 600; }
+.co-table thead th { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 20px; }
+.co-table thead a { color: var(--specialist); }

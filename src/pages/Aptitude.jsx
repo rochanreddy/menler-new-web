@@ -2,6 +2,7 @@ import { useReducer, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Footer from '../components/layout/Footer';
 import Seo from '../components/common/Seo';
+import { APTITUDE_CARDS as TRUST_CARDS } from '../data/pageCopy';
 import MenlerCommunitySection from '../components/common/MenlerCommunitySection';
 import FaqList from '../components/common/FaqList';
 import { submitLead, createReport } from '../services/leadService';
@@ -20,12 +21,6 @@ import { getEngineeringSession, getEngineeringSet, ENGINEERING_SETS } from '../d
 import { APTITUDE_FAQS } from '../data/faqData';
 import { FDE_PATH } from '../lib/routes';
 
-const TRUST_CARDS = [
-  { title: 'What it tests', desc: 'AI readiness across three core dimensions: problem-solving, execution ability, and role alignment.' },
-  { title: 'How it\'s scored', desc: '0–10 readiness score, broken into sub-scores and benchmarked against real-world performance indicators.' },
-  { title: 'What you\'ll receive', desc: 'A personalised readiness report, learning roadmap, and placement-readiness insights.' },
-  { title: 'Why it matters', desc: 'Most people don\'t know where they stand with AI. This assessment gives you a clear baseline before you invest resources.' },
-];
 
 // Three readiness dimensions, mapped to question ranges.
 function buildDimensions(length) {

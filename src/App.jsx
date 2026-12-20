@@ -30,6 +30,7 @@ const Community = lazy(() => import('./pages/Community'));
 const Events = lazy(() => import('./pages/Events'));
 const BlogArticle = lazy(() => import('./pages/BlogArticle'));
 const About = lazy(() => import('./pages/About'));
+const Courses = lazy(() => import('./pages/Courses'));
 const Admin = lazy(() => import('./pages/Admin'));
 const BlogPortal = lazy(() => import('./pages/BlogPortal'));
 const Policy = lazy(() => import('./pages/Policy'));
@@ -131,6 +132,7 @@ export default function App() {
             <Route path="/blog/preview/:token" element={<BlogArticle preview />} />
             <Route path="/blog/:slug" element={<BlogArticle />} />
             <Route path="/about" element={<About />} />
+            <Route path="/courses" element={<Courses />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="/blog-portal" element={<BlogPortal />} />
             <Route path="/pay-test" element={<PayTest />} />

@@ -3,6 +3,10 @@ import { FDE_START } from './fdeCurriculum.js';
 
 export const HOME_FAQS = [
   {
+    q: 'What is Menler?',
+    a: 'Menler is an AI learning company based in Bengaluru, India. It runs live, online AI courses for students and professionals, with real projects in every course. Menler is not connected to Mindler, the career counselling company.',
+  },
+  {
     q: 'What programs does Menler offer?',
     a: `Menler runs three live, cohort-based AI programs. The AI Generalist Fellowship is a 10-week no-code course for professionals and students who want to use AI across their work. The Gen AI Kickstarter is a 14-day AI course for complete beginners, priced at ${formatINR(PROGRAM_PRICES.kickstarter.amount)}. The AI FDE Fellowship is a 12-week program for engineers who build and deploy production AI systems for real clients.`,
   },
