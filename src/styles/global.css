@@ -4951,6 +4951,9 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
 .admin-refundbtn:hover { background: #fbe6e4; border-color: #b3261e; }
 .admin-badge--refund, .admin-badge--refundpending { display: table; margin-top: 4px; white-space: nowrap; }
 .admin-badge--refund { background: #fbe6e4; color: #b3261e; }
+.admin-secret { margin: 12px 0; padding: 14px; border-radius: 10px; background: var(--cloud); color: var(--ink); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.admin-row-actions { display: inline-flex; gap: 8px; white-space: nowrap; }
+.admin-table--still tbody tr { cursor: default; }
 .admin-btn--danger { background: #b3261e; border-color: #b3261e; color: #fff; }
 .admin-btn--danger:hover:not(:disabled) { background: #951f18; }
 .admin-btn--danger:disabled { opacity: .55; cursor: not-allowed; }
@@ -4986,6 +4989,15 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
 @media (max-width: 760px) {
   .admin-search-box { width: 100%; margin: 8px 0 0; order: 5; }
   .admin-search-box input { width: 100%; }
+}
+/* Nine tabs: one line on a laptop, and on a narrower window the tabs scroll, never Log Out. */
+.admin-tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.admin-tab { flex: none; white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1560px) {
+  .admin-topbar { gap: 12px; }
+  .admin-tabs { gap: 2px; margin-left: 0; }
+  .admin-tab { font-size: 13px; padding: 8px 9px; }
+  .admin-search-box input { width: 150px; }
 }
 
 /* ── Payment recovery (src/components/common/PaymentRecovery.jsx) ──────────

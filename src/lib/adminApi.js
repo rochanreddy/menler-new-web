@@ -175,6 +175,12 @@ export const adminApi = {
   deleteShortLink: (code) =>
     api(`/admin/shortlinks/${encodeURIComponent(code)}`, { method: 'DELETE' }),
 
+  // Menler CRM accounts (Sales team tab).
+  getSalesTeam: () => api('/admin/sales-team'),
+  addSalesPerson: (body) => api('/admin/sales-team', { method: 'POST', body }),
+  setSalesActive: (id, active) => api(`/admin/sales-team/${encodeURIComponent(id)}`, { method: 'PATCH', body: { active } }),
+  resetSalesPassword: (id) => api(`/admin/sales-team/${encodeURIComponent(id)}/password`, { method: 'PUT' }),
+
   sendCertificates: (body) =>
     api('/admin/certificates/send', { method: 'POST', body }),
 

@@ -13,6 +13,7 @@ import profileRoutes from './routes/profile.js';
 import leadRoutes from './routes/leads.js';
 import reportRoutes from './routes/reports.js';
 import adminRoutes from './routes/admin.js';
+import salesTeamRoutes from './routes/salesTeam.js';
 import shortRoutes from './routes/short.js';
 import paymentRoutes from './routes/payments.js';
 import postRoutes from './routes/posts.js';
@@ -72,6 +73,7 @@ app.use('/auth/google', googleRoutes);
 app.use('/profile', profileRoutes);
 app.use('/leads', leadRoutes);
 app.use('/reports', reportRoutes);
+app.use('/admin/sales-team', salesTeamRoutes);
 app.use('/admin', adminRoutes);
 app.use('/MNLRAI', shortRoutes);
 app.use('/l', shortRoutes); // legacy prefix — keeps older short links working
