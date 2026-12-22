@@ -1,0 +1,39 @@
+/* Plain-CSS stand-ins for the Tailwind utilities the original card-deal component used. */
+.cd-section { position: relative; }
+.cd-pane {
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  overflow: hidden;
+}
+.cd-fill { position: absolute; inset: 0; }
+.cd-none { pointer-events: none; }
+.cd-3d { transform-style: preserve-3d; }
+.cd-origin {
+  position: absolute; top: 50%; left: 50%;
+  width: 0; height: 0;
+}
+.cd-card {
+  position: absolute; top: 0; left: 0;
+  will-change: transform;
+}
+.cd-strip { position: absolute; top: 0; height: 100%; }
+.cd-strip-face {
+  position: absolute; top: 0; height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.cd-flat { overflow: hidden; border-radius: var(--radius); }
+.cd-light {
+  opacity: var(--form);
+  background: radial-gradient(
+    circle 34vmax at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in srgb, var(--tint) 90%, white) 0%,
+    color-mix(in srgb, var(--tint) 45%, transparent) 38%,
+    transparent 70%
+  );
+}
+.cd-sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}

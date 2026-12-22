@@ -16,6 +16,7 @@ const Generalist = lazy(() => import('./pages/Generalist'));
 const GeneralistCampaign = lazy(() => import('./pages/GeneralistCampaign'));
 const GeneralistCampaignThanks = lazy(() => import('./pages/GeneralistCampaignThanks'));
 const KickstarterCampaign = lazy(() => import('./pages/KickstarterCampaign'));
+const KickstarterCampaign2 = lazy(() => import('./pages/KickstarterCampaign2'));
 const AgentsWorkshopCampaign = lazy(() => import('./pages/AgentsWorkshopCampaign'));
 const Engineering = lazy(() => import('./pages/Engineering'));
 
@@ -103,6 +104,7 @@ export default function App() {
                 on. Two segments, so /campaign/:slug can't swallow it. */}
             <Route path="/campaign/ai-claude-generalist/thank-you" element={<GeneralistCampaignThanks />} />
             <Route path="/campaign/ai-kickstarter" element={<KickstarterCampaign />} />
+            <Route path="/campaign/kickstarter" element={<KickstarterCampaign2 />} />
             <Route path="/campaign/build-like-an-ai-fde" element={<AgentsWorkshopCampaign />} />
             {/* The document decides its own design — classic, or the paid
                 masterclass layout. See CampaignBySlug. */}
