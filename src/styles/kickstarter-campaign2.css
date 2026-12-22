@@ -570,6 +570,10 @@
 }
 .kc2-bento-card.lms .kc2-win { margin-top: 0; min-height: 380px; }
 .kc2-bento-card:not(.lms) .kc2-win { margin-top: 24px; }
+.kc2-bento-card.lms .kc2-win-main {
+  height: 430px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: #3A3633 transparent;
+}
 .kc2-win.top .kc2-win-main {
   height: 232px; overflow-y: auto;
   padding: 14px 18px 18px;
