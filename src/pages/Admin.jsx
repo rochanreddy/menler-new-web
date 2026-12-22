@@ -3,7 +3,6 @@ import { GENERALIST_QUALIFY } from '../data/qualifyQuestions';
 import { adminApi } from '../lib/adminApi';
 import Seo from '../components/common/Seo';
 import AttendanceTab from '../components/admin/AttendanceTab';
-import SalesTeamTab from '../components/admin/SalesTeamTab';
 import RefundCaptcha from '../components/admin/RefundCaptcha';
 import EditPaymentModal from '../components/admin/EditPaymentModal';
 import NotificationBell from '../components/admin/NotificationBell';
@@ -2587,7 +2586,6 @@ const TABS = [
   { key: 'overview', label: 'Overview' },
   { key: 'leads', label: 'Leads' },
   { key: 'users', label: 'Paid users' },
-  { key: 'sales', label: 'Sales team' },
   { key: 'campaigns', label: 'Campaigns' },
   { key: 'attendance', label: 'Attendance' },
   { key: 'shortlinks', label: 'Short links' },
@@ -2638,7 +2636,6 @@ function AdminPanel({ onLogout }) {
         {!searching && tab === 'overview' && <Overview />}
         {!searching && tab === 'leads' && <LeadsTab />}
         {!searching && tab === 'users' && <UsersTab />}
-        {!searching && tab === 'sales' && <SalesTeamTab />}
         {!searching && tab === 'campaigns' && <CampaignsTab />}
         {!searching && tab === 'shortlinks' && <ShortLinksTab />}
         {!searching && tab === 'certificates' && <CertificatesTab />}
