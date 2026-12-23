@@ -1,7 +1,7 @@
 import React from 'react';
 
 // ── Testimonial data ────────────────────────────────────────────────────────
-const TESTIMONIALS = [
+export const TESTIMONIALS = [
   {
     text: "We're seeing plenty of AI certificates in the market. What's rare are candidates who can demonstrate real builds. Menler's portfolio-led model makes evaluation significantly easier.",
     image: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=80&h=80&fit=crop&crop=face',
