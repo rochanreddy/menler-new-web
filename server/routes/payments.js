@@ -115,7 +115,13 @@ router.post('/cashfree/order', async (req, res) => {
     // programme slug; /engineering only redirects there, and a redirect can
     // drop the order_id this address carries.
     const PROGRAM_PAGES = { engineering: '/ai-engineering' };
-    const returnPath = leadId ? '/checkout' : (PROGRAM_PAGES[program] || `/${program}`);
+    // A fellowship paid for from its campaign page returns to that page's
+    // thank-you, which looks the order up itself: /checkout needs details that
+    // only exist in the tab the buyer left.
+    const CAMPAIGN_THANKS = { engineering: '/campaign/ai-engineering/thank-you' };
+    const returnPath = leadId
+      ? (CAMPAIGN_THANKS[program] || '/checkout')
+      : (PROGRAM_PAGES[program] || `/${program}`);
 
     const cf = await createCashfreeOrder({
       orderId,
@@ -137,7 +143,11 @@ router.post('/cashfree/order', async (req, res) => {
       customer_name: name, customer_email: email, customer_phone: phone,
       ...(libraryPdf ? { extra: { pdf: libraryPdf, resource: String(body.resource || '').trim() } } : {}),
       // The ₹49 add-ons this order pays for, so the admin can see what was bought.
-      ...(price.addons.length && !libraryPdf ? { extra: { addons: price.addons } } : {}),
+      // `pack` marks the playbook pack as bought on top of a seat; delivery for a
+      // programme that isn't a pack campaign itself reads it (packDelivery.js).
+      ...((price.addons.length || price.pack) && !libraryPdf
+        ? { extra: { ...(price.addons.length ? { addons: price.addons } : {}), ...(price.pack ? { pack: true } : {}) } }
+        : {}),
     });
 
     // Mirror it onto the lead too, so the admin's Resource column says which

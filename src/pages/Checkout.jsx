@@ -80,7 +80,36 @@ export default function Checkout() {
   const total = workshopFee + packFee + addonFee;
   const isPaid = total > 0;
 
-  const finishRegistration = async () => {
+  // A fellowship has its own thank-you page (reg.thanksPath). Payment is already
+  // confirmed and recorded by our server, which also emails the pack, so
+  // nothing here may stop the buyer reaching it.
+  const finishEnrolment = async (orderId) => {
+    if (reg.leadId) {
+      await completeCheckout(reg.leadId, {
+        section: `Checkout · ${workshopTitle}`,
+        cta_label: `Paid: ${workshopTitle}`,
+        items: [workshopTitle, ...(packOn && pack ? [pack.title] : [])].join(' | '),
+        amount: total,
+      }).catch((e) => reportError('confirm', e, { campaign: reg.campaign }));
+    }
+    const q = new URLSearchParams({ paid: '1', amount: String(total), currency: 'INR' });
+    navigate(`${reg.thanksPath}?${q}`, {
+      replace: true,
+      state: {
+        applicant: { name: reg.name, email: reg.email, phone: reg.phone },
+        paid: { orderId, amount: total, pack: Boolean(pack && packOn) },
+      },
+    });
+  };
+
+  // "Talk to admissions first": the application is already saved, so no payment.
+  const skipPayment = () => navigate(reg.thanksPath, {
+    replace: true,
+    state: { applicant: { name: reg.name, email: reg.email, phone: reg.phone } },
+  });
+
+  const finishRegistration = async (orderId) => {
+    if (reg.thanksPath) { await finishEnrolment(orderId); return; }
     const order = {
       section: `Checkout · ${workshopTitle}`,
       cta_label: `Checkout: ${workshopTitle}`,
@@ -146,6 +175,7 @@ export default function Checkout() {
   const pay = async (method) => {
     setErr(''); setRecover(null); setChecked(false); setConfirming(false); setPlacing(true);
     let stage = isPaid ? 'order' : 'register';
+    let paidOrder = '';
     try {
       if (isPaid) {
         const phoneDigits = String(reg.phone || '').replace(/\D/g, '').slice(-10);
@@ -172,8 +202,9 @@ export default function Checkout() {
           return;
         }
         stage = 'confirm';
+        paidOrder = r.orderId;
       }
-      await finishRegistration();
+      await finishRegistration(paidOrder);
     } catch (e) {
       fail(stage, e);
     } finally {
@@ -188,9 +219,10 @@ export default function Checkout() {
     const paid = await isOrderPaid(recover.orderId, getPaymentStatus);
     setChecking(false); setChecked(true);
     if (!paid) return;
+    const { orderId } = recover;
     setRecover(null); setPlacing(true);
     try {
-      await finishRegistration();
+      await finishRegistration(orderId);
     } catch (e) {
       fail('confirm', e);
     } finally {
@@ -256,7 +288,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="cox">
+    <div className={`cox${reg.theme ? ` cox--${reg.theme}` : ''}`}>
       <Seo title="Checkout | Menler" noindex />
 
       {/* Mobile-only topbar: back button + wordmark, pinned to the top. */}
@@ -372,7 +404,7 @@ export default function Checkout() {
           <div className="cox-brand"><MenlerWordmark size={26} theme="light" /></div>
           <div className="cox-order-head">
             <div className="cox-order-head-main">
-              <p className="cox-eyebrow">Register for</p>
+              <p className="cox-eyebrow">{reg.thanksPath ? 'Enrol in' : 'Register for'}</p>
               <p className="cox-name">{workshopTitle}</p>
               <p className="cox-price">{total > 0 ? formatINR(total) : 'Free'}</p>
             </div>
@@ -389,7 +421,7 @@ export default function Checkout() {
 
           <div className="cox-items">
             <div className="cox-row">
-              <div><p className="cox-row-t">{workshopTitle}</p><p className="cox-row-d">Live masterclass seat</p></div>
+              <div><p className="cox-row-t">{workshopTitle}</p><p className="cox-row-d">{reg.seatLine || 'Live masterclass seat'}</p></div>
               <span className="cox-row-amt">{workshopFee > 0 ? formatINR(workshopFee) : 'Free'}</span>
             </div>
             {pack ? (
@@ -425,7 +457,7 @@ export default function Checkout() {
             />
           ) : (
           <button className="cox-complete" onClick={() => pay()} disabled={placing}>
-            {confirming ? 'Confirming your payment…' : placing ? 'Processing…' : isPaid ? `Pay ${formatINR(total)} & Register` : 'Complete Registration'}
+            {confirming ? 'Confirming your payment…' : placing ? 'Processing…' : isPaid ? `Pay ${formatINR(total)} & ${reg.thanksPath ? 'Enrol' : 'Register'}` : 'Complete Registration'}
           </button>
           )}
           {err && (
@@ -437,6 +469,12 @@ export default function Checkout() {
             </div>
           )}
           {isPaid && <p className="cox-pay-fine">Secured by Cashfree · UPI · Cards · Netbanking</p>}
+          {reg.thanksPath && recover?.outcome !== 'pending' && (
+            <div className="cox-later">
+              <p>Need EMI or a scholarship, or have a question first?</p>
+              <button type="button" onClick={skipPayment} disabled={placing || checking}>Talk to admissions before paying</button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -445,7 +483,7 @@ export default function Checkout() {
         <div className="cox-leave-overlay" onClick={() => setConfirmLeave(false)}>
           <div className="cox-leave" role="dialog" aria-modal="true" aria-label="Leave checkout?" onClick={(e) => e.stopPropagation()}>
             <h3 className="cox-leave-h">Leave checkout?</h3>
-            <p className="cox-leave-p">You're almost done — your registration isn't complete yet. Are you sure you want to go back?</p>
+            <p className="cox-leave-p">You're almost done — {reg.thanksPath ? 'your seat isn’t booked yet' : "your registration isn't complete yet"}. Are you sure you want to go back?</p>
             <div className="cox-leave-actions">
               <button type="button" className="cox-leave-stay" onClick={() => setConfirmLeave(false)}>Stay on checkout</button>
               <button type="button" className="cox-leave-go" onClick={() => { setConfirmLeave(false); navigate(-1); }}>Yes, go back</button>

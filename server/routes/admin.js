@@ -781,7 +781,7 @@ router.get('/paid-users', requireAdmin, async (req, res) => {
        * went unnoticed. Orders paid before delivery moved server-side have no
        * marker of their own, so those fall back to the lead's resource list,
        * which is where the browser used to record it. */
-      const hasPack = Boolean(RESOURCE_PACKS[String(r.program || '').toLowerCase()]);
+      const hasPack = Boolean(RESOURCE_PACKS[String(r.program || '').toLowerCase()] || r.extra?.pack);
       const isLibrary = String(r.program || '').toLowerCase() === 'library';
       r.packExpected = hasPack || isLibrary;
       if (hasPack) r.packSent = Boolean(r.extra?.resources_sent_at || lead?.resource);

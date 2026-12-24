@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { Lead } from '../models/Lead.js';
 import { pdfAttachments, isAllowedPdf } from './pdfAttachments.js';
 import { sendMail } from './email.js';
-import { RESOURCE_PACKS } from '../../src/data/resourceCatalog.js';
+import { RESOURCE_PACKS, CLAUDE_PLAYBOOK_PACK } from '../../src/data/resourceCatalog.js';
 
 const LIB_TPL_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'emails', 'library');
 
@@ -79,7 +79,10 @@ export async function deliverPackForOrder(order, { force = false, pack: override
     return { sent: 0, reason: 'already delivered' };
   }
 
-  const pack = override || RESOURCE_PACKS[String(order.program || '').toLowerCase()];
+  // A fellowship order carries the pack only when the buyer ticked it.
+  const pack = override
+    || RESOURCE_PACKS[String(order.program || '').toLowerCase()]
+    || (order.extra?.pack ? CLAUDE_PLAYBOOK_PACK : null);
   if (!pack) return { sent: 0, reason: 'this programme has no resource pack' };
 
   const to = String(order.customer_email || '').trim();

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MenlerWordmark from '../components/common/MenlerWordmark';
 import Reveal from '../components/common/Reveal';
 import Seo from '../components/common/Seo';
-import { ThankYou } from '../components/campaign/CampaignApply';
 import { useToast } from '../components/common/Toast';
 import { verifySmsOtp, verifyEmailOtp } from '../lib/amplifeedOtp';
 import { COUNTRY_CODES } from '../data/countryCodes';
@@ -482,7 +481,8 @@ function FaqItem({ q, a }) {
   );
 }
 
-function HeroForm({ onDone }) {
+function HeroForm() {
+  const navigate = useNavigate();
   const toast = useToast();
   const [form, setForm] = useState({ name: '', email: '', countryCode: '+91', phone: '', city: '', background: '', college: '', graduation_year: '' });
   const [loading, setLoading] = useState(false);
@@ -512,8 +512,22 @@ function HeroForm({ onDone }) {
         source: 'campaign-ai-engineering', cta_label: 'Apply Now',
         section: PROGRAM, apply: true,
       });
-      onDone({ name: form.name.trim(), phone: `${form.countryCode} ${form.phone}`, leadId: created?.id || null });
-      toast.success("You're verified — our admissions team will call you shortly.");
+      toast.success("You're verified. Your application is saved.");
+      // Same checkout as the paid campaigns: the seat, the optional playbook
+      // pack, then Cashfree. Paying is optional there; the lead is saved above.
+      navigate('/checkout', {
+        state: {
+          leadId: created?.id,
+          campaign: 'engineering', // the programme the server prices
+          workshop: PROGRAM,
+          seatLine: `12 weeks live · starts ${FDE_START.label}`,
+          thanksPath: '/campaign/ai-engineering/thank-you',
+          theme: 'fde',
+          name: form.name.trim(), email: form.email.trim(),
+          phone: `${form.countryCode} ${form.phone}`,
+          city: form.city.trim(), background: form.background,
+        },
+      });
     } catch (e2) {
       setErr(e2?.message || "Couldn't verify. Please try again.");
     } finally { setLoading(false); }
@@ -522,7 +536,7 @@ function HeroForm({ onDone }) {
   return (
     <div className="fd-form-card">
       <p className="fd-form-t">Apply for the AI FDE Fellowship</p>
-      <p className="fd-form-d">Takes under a minute. We'll call within 24 hrs.</p>
+      <p className="fd-form-d">Takes under a minute. Pay online next, or talk to us first.</p>
       <form className="fd-form" onSubmit={handleSubmit}>
         <input required type="text" placeholder="Full name" autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} disabled={loading} />
         <input required type="email" placeholder="Email address" autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} disabled={loading} />
@@ -977,7 +991,6 @@ function Syllabus() {
 export default function EngineeringCampaign() {
   const heroRef = useRef(null);
   const [showBar, setShowBar] = useState(false);
-  const [applicant, setApplicant] = useState(null);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -986,10 +999,6 @@ export default function EngineeringCampaign() {
     io.observe(hero);
     return () => io.disconnect();
   }, []);
-
-  if (applicant) {
-    return <ThankYou applicant={applicant} programTitle={PROGRAM} followUp="walk you through the fellowship" theme="gcamp--fde" />;
-  }
 
   // Every "Apply" leads to the form. On a phone it sits below the headline, not at the top of the page.
   const toTop = () => {
@@ -1035,7 +1044,7 @@ export default function EngineeringCampaign() {
             </Reveal>
           </div>
           <div className="fd-hero-right">
-            <HeroForm onDone={setApplicant} />
+            <HeroForm />
           </div>
         </div>
       </section>

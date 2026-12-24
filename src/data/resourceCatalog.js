@@ -63,7 +63,13 @@ export const RESOURCE_PACKS = {
   'build-like-an-ai-fde': CLAUDE_PLAYBOOK_PACK,
 };
 
+// Fellowships that OFFER the pack at checkout. Kept out of RESOURCE_PACKS
+// because everything in there is emailed the pack on every paid order; a
+// fellowship buyer gets it only when they ticked it (order.extra.pack).
+const OPTIONAL_PACKS = { engineering: CLAUDE_PLAYBOOK_PACK };
+
 /** The paid resource pack for a campaign slug, or null if it has none. */
 export function resourcePackFor(campaign) {
-  return campaign ? RESOURCE_PACKS[String(campaign).toLowerCase()] || null : null;
+  const key = String(campaign || '').toLowerCase();
+  return RESOURCE_PACKS[key] || OPTIONAL_PACKS[key] || null;
 }

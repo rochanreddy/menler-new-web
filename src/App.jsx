@@ -18,6 +18,7 @@ const GeneralistCampaignThanks = lazy(() => import('./pages/GeneralistCampaignTh
 const KickstarterCampaign = lazy(() => import('./pages/KickstarterCampaign'));
 const KickstarterCampaign2 = lazy(() => import('./pages/KickstarterCampaign2'));
 const EngineeringCampaign = lazy(() => import('./pages/EngineeringCampaign'));
+const EngineeringCampaignThanks = lazy(() => import('./pages/EngineeringCampaignThanks'));
 const AgentsWorkshopCampaign = lazy(() => import('./pages/AgentsWorkshopCampaign'));
 const Engineering = lazy(() => import('./pages/Engineering'));
 
@@ -107,6 +108,7 @@ export default function App() {
             <Route path="/campaign/ai-kickstarter" element={<KickstarterCampaign />} />
             <Route path="/campaign/kickstarter" element={<KickstarterCampaign2 />} />
             <Route path="/campaign/ai-engineering" element={<EngineeringCampaign />} />
+            <Route path="/campaign/ai-engineering/thank-you" element={<EngineeringCampaignThanks />} />
             <Route path="/campaign/build-like-an-ai-fde" element={<AgentsWorkshopCampaign />} />
             {/* The document decides its own design — classic, or the paid
                 masterclass layout. See CampaignBySlug. */}
