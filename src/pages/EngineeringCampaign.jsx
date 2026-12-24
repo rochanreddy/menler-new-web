@@ -75,7 +75,7 @@ const GOOGLE_REVIEWS = [
   { name: 'Pooja Gupta', key: 'informative, engaging, and easy to understand', about: 'Live webinar', text: 'The session was very informative, engaging, and easy to understand. The speaker explained everything really well and also made the session interactive.' },
   { name: 'Vishesh Pakhale', key: 'without making things complicated', about: 'Live session', text: 'One of the better learning sessions I’ve attended recently. The presentation was engaging and the concepts were explained without making things complicated.' },
   { name: 'Rutuja Sonawane', key: 'professional and supportive team', text: 'Provides a great learning environment with a professional and supportive team. It offers valuable opportunities for skill development, career growth, and industry exposure.' },
-  { name: 'Zaara', key: 'personalized roadmap and AI career recommendations', about: 'AI Aptitude Test', text: 'Great assessment with a clean interface and detailed feedback. The personalized roadmap and AI career recommendations were very helpful.' },
+  { name: 'Tarit Choudhury', key: 'tested practical AI knowledge', about: 'AI Aptitude Test', text: 'I recently took the AI Aptitude Test by Menler, and it was a well-designed experience. The questions were engaging and tested practical AI knowledge along with logical thinking, rather than just theory.' },
   { name: 'Shivangi Singh', key: 'always willing to help', text: 'Had a really good experience with Menler Learning System. The team is supportive, professional, and always willing to help.' },
 ];
 // PC: the big card has arrows and turns through the first three; the five around it stay put.
@@ -191,21 +191,25 @@ TOOL_KIT[3].tools = ALL_TOOLS.filter((t) => !TOOL_KIT.some((g) => g.tools.includ
 
 function ToolKit() {
   const [on, setOn] = useState(0);
-  const g = TOOL_KIT[on];
   return (
     <div className="fd-kit">
-      <div className="fd-kit-tabs" role="group" aria-label="Choose a tool group">
+      <div className="fd-kit-tabs" role="group" aria-label="Choose a tool group" style={{ '--on': on }}>
         {TOOL_KIT.map((k, i) => (
           <button type="button" key={k.tab} className={i === on ? 'on' : ''} aria-pressed={i === on} onClick={() => setOn(i)}>{k.tab}</button>
         ))}
       </div>
-      <div className="fd-kit-p" key={g.tab}>
-        <p>{g.t}<span>{g.tools.length} tools</span></p>
-        <ul className={g.tools.length > 6 ? '' : 'few'}>
-          {g.tools.map((t, i) => (
-            <li key={t} style={{ '--i': i }}><span><img src={TOOL_LOGOS[t]} alt="" loading="lazy" /></span>{t.replace(/([a-z])(?=[A-Z][a-z])/g, '$1\u200b')}</li>
-          ))}
-        </ul>
+      {/* every group stays mounted, so its logos are already loaded when it slides in */}
+      <div className="fd-kit-ps">
+        {TOOL_KIT.map((g, i) => (
+          <div className={`fd-kit-p${i === on ? ' on' : ''}`} key={g.tab} aria-hidden={i !== on} style={{ '--side': Math.sign(i - on) }}>
+            <p>{g.t}<span>{g.tools.length} tools</span></p>
+            <ul className={g.tools.length > 6 ? '' : 'few'}>
+              {g.tools.map((t) => (
+                <li key={t}><span><img src={TOOL_LOGOS[t]} alt="" loading="lazy" /></span>{t.replace(/([a-z])(?=[A-Z][a-z])/g, '$1\u200b')}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -1020,9 +1024,7 @@ export default function EngineeringCampaign() {
               <span className="fd-hero-pill">12-Week AI Engineering Fellowship</span>
               <h1>Become an AI&nbsp;FDE<br />in <HeroUnderline>just 12 weeks</HeroUnderline></h1>
               <p className="fd-hero-sub">
-                Build RAG systems, AI agents and MCP servers with Claude on six
-                real Indian business cases, then deploy them to production.
-                Live mentors, recordings for a year and placement support.
+                Build and deploy six real AI projects with Claude, with live mentors and placement support.
               </p>
               <HeroProof />
               <div className="fd-hero-facts">
