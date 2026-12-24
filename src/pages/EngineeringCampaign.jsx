@@ -13,7 +13,6 @@ import { SOCIAL_LINKS, SUPPORT_EMAIL, SUPPORT_MAIL_HREF } from '../data/socialLi
 import { FDE_PHASES, FDE_START, FDE_GUIDE } from '../data/fdeCurriculum';
 import { ENGINEERING_FAQS } from '../data/faqData';
 import { HIRING_COMPANIES } from '../data/hiringCompanies';
-import { TESTIMONIALS } from '../components/common/TestimonialsColumns';
 import { MENTORS } from '../components/common/MentorsRail';
 import { SRIDEVI_MENTOR } from '../data/featuredMentors';
 import { PROGRAM_PRICES, formatINR } from '../data/pricing';
@@ -65,27 +64,27 @@ const FAQS = ENGINEERING_FAQS.filter((f) => !/What is a Forward Deployed Enginee
   { q: 'Will I get recordings?', a: 'Yes. Every live session is recorded and uploaded to your Menler LMS dashboard at lms.menler.in, and you keep access for a year.' },
 ]);
 
-/* ── Testimonials: the big card has arrows and its own quotes; the five around it stay put.
- * [name, the phrase to pick out]; the quotes themselves live in TestimonialsColumns. ── */
-const pickQuotes = (list) => list.map(([name, key]) => {
-  const t = TESTIMONIALS.find((x) => x.name === name);
-  if (!t) return null;
-  const at = t.text.indexOf(key);
-  const parts = at < 0 ? [t.text, '', ''] : [t.text.slice(0, at), key, t.text.slice(at + key.length)];
-  return { name, role: t.role, parts, unnamed: /^(Hiring|Talent) /.test(name) };
-}).filter(Boolean);
-const LEAD_QUOTES = pickQuotes([
-  ['Aditya Rao', 'a portfolio I could actually discuss in interviews'],
-  ['Arjun Menon', 'Menler teaches systems'],
-  ['Hiring Manager', 'proof of work'],
-]);
-const SIDE_QUOTES = pickQuotes([
-  ['Hiring Director', 'Menler fellows are different'],
-  ['Priya Nair', 'from idea to deployed agent'],
-  ['Talent Partner', 'candidates who can demonstrate real builds'],
-  ['Sneha Kulkarni', 'learning from practitioners who use AI every day'],
-  ['Neha Sinha', 'shipping assets, agents, and workflows'],
-]);
+/* ── Testimonials: real reviews from Menler's Google listing, in the reviewers' own words (whole sentences only).
+ * "about" is what each person says they took; reviews that don't say have none.
+ * "key" is the phrase picked out on the PC cards. ── */
+const GOOGLE_URL = 'https://www.google.com/maps?cid=4055317394075014187';
+const GOOGLE_REVIEWS = [
+  { name: 'Agrim Arya', key: 'a real sales outreach project', about: 'AI Kickstarter', text: 'I completed Menler’s AI Kickstarter through my IIM Ranchi VLP. The hands-on work helped me explore Claude, map opportunities for AI in everyday workflows, and apply what I learned to a real sales outreach project.' },
+  { name: 'SK Vaseevulla', key: 'practical approach to teaching AI', about: 'AI Generalist Fellowship', text: 'Had a great learning experience with Menler through their AI Generalist Fellowship. What I really liked was their practical approach to teaching AI rather than just focusing on theory.' },
+  { name: 'Lalit Kumar Sharma', key: 'The training is practical, the guidance is clear', text: 'The training is practical, the guidance is clear, and the overall learning experience feels very useful for beginners and aspiring professionals alike.' },
+  { name: 'Pooja Gupta', key: 'informative, engaging, and easy to understand', about: 'Live webinar', text: 'The session was very informative, engaging, and easy to understand. The speaker explained everything really well and also made the session interactive.' },
+  { name: 'Vishesh Pakhale', key: 'without making things complicated', about: 'Live session', text: 'One of the better learning sessions I’ve attended recently. The presentation was engaging and the concepts were explained without making things complicated.' },
+  { name: 'Rutuja Sonawane', key: 'professional and supportive team', text: 'Provides a great learning environment with a professional and supportive team. It offers valuable opportunities for skill development, career growth, and industry exposure.' },
+  { name: 'Zaara', key: 'personalized roadmap and AI career recommendations', about: 'AI Aptitude Test', text: 'Great assessment with a clean interface and detailed feedback. The personalized roadmap and AI career recommendations were very helpful.' },
+  { name: 'Shivangi Singh', key: 'always willing to help', text: 'Had a really good experience with Menler Learning System. The team is supportive, professional, and always willing to help.' },
+];
+// PC: the big card has arrows and turns through the first three; the five around it stay put.
+const QUOTES = GOOGLE_REVIEWS.map(({ name, about, text, key }) => {
+  const at = text.indexOf(key);
+  return { name, role: about || 'Google review', parts: [text.slice(0, at), key, text.slice(at + key.length)] };
+});
+const LEAD_QUOTES = QUOTES.slice(0, 3);
+const SIDE_QUOTES = QUOTES.slice(3);
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 function Quote({ q, className, children, ...rest }) {
@@ -93,11 +92,60 @@ function Quote({ q, className, children, ...rest }) {
     <figure className={`fd-say-c ${className}`} {...rest}>
       <blockquote key={q.name}>{q.parts[0]}<strong>{q.parts[1]}</strong>{q.parts[2]}</blockquote>
       <figcaption>
-        <span className="fd-say-av" aria-hidden="true">{q.unnamed ? <Mi i="brief" s={16} /> : initials(q.name)}</span>
+        <span className="fd-say-av" aria-hidden="true">{initials(q.name)}</span>
         <span className="fd-say-who"><b>{q.name}</b><small>{q.role}</small></span>
         {children}
       </figcaption>
     </figure>
+  );
+}
+
+function GoogleReviews() {
+  const [on, setOn] = useState(0);
+  const row = useRef(null);
+  const n = GOOGLE_REVIEWS.length;
+  const turn = (d) => row.current.scrollTo({ left: ((on + d + n) % n) * row.current.clientWidth, behavior: 'smooth' });
+  return (
+    <div className="fd-gr">
+      <div className="fd-sec-head">
+        <p className="fd-eyebrow">What People Say</p>
+        <h2 className="fd-h2">Real learners. <em>Real Google reviews.</em></h2>
+      </div>
+      <div className="fd-gr-card">
+        <div className="fd-gr-top">
+          <b>5.0</b>
+          <div>
+            <span className="fd-gr-stars" role="img" aria-label="5 out of 5 stars">
+              {[0, 1, 2, 3, 4].map((i) => <svg key={i} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.7l-6.1 3.4 1.2-6.9-5-4.8 6.9-.9z" /></svg>)}
+            </span>
+            <small>Menler's rating on Google</small>
+          </div>
+          <svg className="fd-gr-g" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+          </svg>
+        </div>
+        <div className="fd-gr-row" ref={row} onScroll={(e) => setOn(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          {GOOGLE_REVIEWS.map((q) => (
+            <figure key={q.name}>
+              <blockquote>{q.text}</blockquote>
+              <figcaption>
+                <span aria-hidden="true">{initials(q.name)}</span>
+                <div><b>{q.name}</b><small>{q.about || 'Google review'}</small></div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="fd-gr-nav">
+          <button type="button" onClick={() => turn(-1)} aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+          <span>{on + 1} of {n}</span>
+          <button type="button" onClick={() => turn(1)} aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg></button>
+          <a href={GOOGLE_URL} target="_blank" rel="noopener noreferrer">See all on Google</a>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -108,7 +156,8 @@ function TestimonialSection() {
     <section className="fd-sec fd-say">
       <Reveal className="fd-sec-head">
         <p className="fd-eyebrow">What People Say</p>
-        <h2 className="fd-h2">Fellows build. <em>Hiring teams notice.</em></h2>
+        <h2 className="fd-h2">Real learners. <em>Real Google reviews.</em></h2>
+        <p className="fd-sec-sub">Rated 5.0 on Google. <a className="fd-say-all" href={GOOGLE_URL} target="_blank" rel="noopener noreferrer">See all reviews</a></p>
       </Reveal>
       <Reveal className="fd-say-grid">
         <Quote q={LEAD_QUOTES[lead]} className="q1" aria-live="polite">
@@ -122,6 +171,7 @@ function TestimonialSection() {
         </Quote>
         {SIDE_QUOTES.map((q, i) => <Quote q={q} className={`q${i + 2}`} key={q.name} />)}
       </Reveal>
+      <Reveal><GoogleReviews /></Reveal>
     </section>
   );
 }
@@ -129,6 +179,37 @@ function TestimonialSection() {
 /* ── Tools: the whole stack, one wall ── */
 const ALL_TOOLS = [...new Set(['Claude', 'Claude Code', 'Claude API', 'Claude Agent SDK', 'MCP', 'OpenAI', 'Gemini', 'Cursor', 'Python', 'SQL', 'n8n',
   ...FDE_PHASES.flatMap((p) => p.tools)])];
+
+// Phones get the same tools sorted by job, one group at a time. Anything ungrouped lands in the last one.
+const TOOL_KIT = [
+  { tab: 'Build', t: 'Models and agents', tools: ['Claude', 'Claude Code', 'Claude API', 'Claude Agent SDK', 'MCP', 'OpenAI', 'Gemini', 'Cursor'] },
+  { tab: 'Data', t: 'Code and data', tools: ['Python', 'SQL', 'n8n', 'JSON Schema', 'Postgres', 'pgvector', 'Qdrant', 'Neo4j'] },
+  { tab: 'Test', t: 'Evals and safety', tools: ['promptfoo', 'Braintrust', 'RAGAS', 'Presidio', 'NeMo Guardrails'] },
+  { tab: 'Ship', t: 'Deploy and monitor', tools: [] },
+];
+TOOL_KIT[3].tools = ALL_TOOLS.filter((t) => !TOOL_KIT.some((g) => g.tools.includes(t)));
+
+function ToolKit() {
+  const [on, setOn] = useState(0);
+  const g = TOOL_KIT[on];
+  return (
+    <div className="fd-kit">
+      <div className="fd-kit-tabs" role="group" aria-label="Choose a tool group">
+        {TOOL_KIT.map((k, i) => (
+          <button type="button" key={k.tab} className={i === on ? 'on' : ''} aria-pressed={i === on} onClick={() => setOn(i)}>{k.tab}</button>
+        ))}
+      </div>
+      <div className="fd-kit-p" key={g.tab}>
+        <p>{g.t}<span>{g.tools.length} tools</span></p>
+        <ul className={g.tools.length > 6 ? '' : 'few'}>
+          {g.tools.map((t, i) => (
+            <li key={t} style={{ '--i': i }}><span><img src={TOOL_LOGOS[t]} alt="" loading="lazy" /></span>{t.replace(/([a-z])(?=[A-Z][a-z])/g, '$1\u200b')}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
 
 function ToolsSection() {
   return (
@@ -149,6 +230,7 @@ function ToolsSection() {
           </div>
         ))}
       </Reveal>
+      <Reveal><ToolKit /></Reveal>
     </section>
   );
 }
@@ -157,6 +239,58 @@ function ToolsSection() {
 const MENTOR_NAMES = ['Abhinay Kumar', 'Sridevi Edupuganti', 'Nitin K Sethi', 'Shashank Kumar', 'Deepak K', 'Manish Yadav', 'Anuttam G', 'Pranay W', 'Rohit'];
 const MENTOR_POOL = [...MENTORS, { ...SRIDEVI_MENTOR, img: '/mentors/sridevi.webp' }];
 const FDE_MENTORS = MENTOR_NAMES.map((nm) => MENTOR_POOL.find((m) => m.name === nm)).filter(Boolean);
+
+// Phones: one mentor large, everyone else a tap away in the row of faces below.
+// It moves on by itself while on screen; a tap holds that mentor for longer.
+function MentorSpotlight() {
+  const [{ on, was, tapped }, setView] = useState({ on: 0, was: -1, tapped: false });
+  const [seen, setSeen] = useState(false);
+  const box = useRef(null);
+  const row = useRef(null);
+  const m = FDE_MENTORS[on];
+
+  useEffect(() => {
+    // Hidden on PC, so it never counts as seen there and the timer stays off.
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = setTimeout(() => setView((v) => ({ on: (v.on + 1) % FDE_MENTORS.length, was: v.on, tapped: false })), tapped ? 7000 : 2800);
+    return () => clearTimeout(id);
+  }, [seen, on, tapped]);
+
+  // Keep the current face in the middle of the row (scrolls the row only, never the page).
+  useEffect(() => {
+    const el = row.current.children[on];
+    row.current.scrollTo({ left: el.offsetLeft - (row.current.clientWidth - el.offsetWidth) / 2, behavior: 'smooth' });
+  }, [on]);
+
+  const pick = (i) => setView((v) => ({ on: i, was: i === v.on ? v.was : v.on, tapped: true }));
+  return (
+    <div className="fd-mm" ref={box}>
+      <div className="fd-mm-card" aria-live={tapped ? 'polite' : 'off'}>
+        {was >= 0 && <img className="was" src={FDE_MENTORS[was].img} alt="" />}
+        <img key={m.name} src={m.img} alt={m.name} />
+        <div key={on}>
+          <b>{m.name}</b>
+          <span>{m.role}</span>
+          <em>{m.company.trim()}</em>
+        </div>
+      </div>
+      <div className="fd-mm-row" ref={row} role="group" aria-label="Choose a mentor">
+        {FDE_MENTORS.map((p, i) => (
+          <button type="button" key={p.name} className={i === on ? 'on' : ''} aria-pressed={i === on} aria-label={p.name} onClick={() => pick(i)}>
+            <img src={p.img} alt="" loading="lazy" />
+            <span aria-hidden="true">{p.name.split(' ')[0]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function MentorSection() {
   const [open, setOpen] = useState(0);
@@ -185,6 +319,7 @@ function MentorSection() {
           </button>
         ))}
       </Reveal>
+      <Reveal><MentorSpotlight /></Reveal>
     </section>
   );
 }
@@ -204,8 +339,8 @@ function RoleSection() {
         </Reveal>
         <Reveal className="fd-cmp" role="table" aria-label="AI Engineer, Forward Deployed Engineer and ML Engineer compared">
           {head.map((h, j) => <div key={`h${j}`} role="columnheader" className={`h${j === 2 ? ' fde' : ''}`}>{h}</div>)}
-          {rows.flatMap((r) => r.map((c, j) => (
-            <div key={`${r[0]}${j}`} role={j === 0 ? 'rowheader' : 'cell'} className={`${j === 0 ? 'k' : ''}${j === 2 ? ' fde' : ''}`}>{c}</div>
+          {rows.flatMap((r, i) => r.map((c, j) => (
+            <div key={`${r[0]}${j}`} role={j === 0 ? 'rowheader' : 'cell'} className={`${j === 0 ? 'k' : ''}${j === 2 ? ' fde' : ''}`} data-role={head[j]} style={{ '--r': i }}>{c}</div>
           )))}
         </Reveal>
       </div>
@@ -771,13 +906,15 @@ function BentoMentors() {
  * All three panels share a grid cell, so switching never moves the page. */
 function Syllabus() {
   const [{ on, was, dir }, setView] = useState({ on: 0, was: -1, dir: 1 });
+  const [more, setMore] = useState(false); // phones only: week topics start folded
   const tabs = useRef(null);
   const go = (i, d) => { if (i !== on) setView({ on: i, was: on, dir: d ?? (i > on ? 1 : -1) }); };
-  const next = () => {
-    go((on + 1) % PHASES.length, 1);
-    // On a phone the button sits below the weeks: bring the new phase's top back into view.
+  // On a phone the buttons sit below the weeks: bring the card's top back into view.
+  const toTabs = () => {
     if (tabs.current && tabs.current.getBoundingClientRect().top < 60) tabs.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
+  const next = () => { go((on + 1) % PHASES.length, 1); setMore(false); toTabs(); };
+  const fold = () => { if (more) toTabs(); setMore(!more); };
   return (
     <section className="fd-curriculum">
       <DecoIcon icon="rocket" style={{ top: '5%', right: '3%', width: 72, opacity: 0.1 }} />
@@ -796,7 +933,7 @@ function Syllabus() {
           ))}
         </div>
 
-        <div className={`fd-cur-panels${was < 0 ? '' : ' moved'}`} style={{ '--d': dir }}>
+        <div className={`fd-cur-panels${was < 0 ? '' : ' moved'}${more ? ' more' : ''}`} style={{ '--d': dir }}>
           {PHASES.map((p, i) => (
             <article key={p.t} className={`fd-cur-p${i === on ? ' on' : ''}${i === was ? ' was' : ''}`} aria-hidden={i !== on}>
               <div className="fd-cur-l">
@@ -816,13 +953,14 @@ function Syllabus() {
                     <div>
                       <small>Week {p.weekNos[j]}</small>
                       <h4>{l}</h4>
-                      <ul>{p.topics[j].map((t) => <li key={t}>{t}</li>)}</ul>
+                      <div className="fd-cur-topics"><ul>{p.topics[j].map((t) => <li key={t}>{t}</li>)}</ul></div>
                     </div>
                   </li>
                 ))}
               </ol>
             </article>
           ))}
+          <button type="button" className="fd-cur-more" aria-expanded={more} onClick={fold}>{more ? 'Show less' : 'Read more'}</button>
           <button type="button" className="fd-cur-next" onClick={next}>
             {on < PHASES.length - 1 ? `Next: Phase ${on + 2}` : 'Back to Phase 1'}
           </button>
@@ -849,7 +987,12 @@ export default function EngineeringCampaign() {
     return <ThankYou applicant={applicant} programTitle={PROGRAM} followUp="walk you through the fellowship" theme="gcamp--fde" />;
   }
 
-  const toTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Every "Apply" leads to the form. On a phone it sits below the headline, not at the top of the page.
+  const toTop = () => {
+    const form = heroRef.current?.querySelector('.fd-hero-right');
+    if (form && window.innerWidth <= 800) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="fd">
@@ -993,6 +1136,7 @@ export default function EngineeringCampaign() {
         <div className="fd-bar-txt">
           <p className="fd-bar-t">AI FDE Fellowship</p>
           <p className="fd-bar-d">12 weeks · 6 projects · Placement support</p>
+          <p className="fd-bar-d ph">EMI from ₹4,999/month</p>
         </div>
         <button type="button" className="fd-hero-cta" onClick={toTop}>Apply Now</button>
       </div>
