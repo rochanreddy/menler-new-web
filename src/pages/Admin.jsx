@@ -3,6 +3,7 @@ import { GENERALIST_QUALIFY } from '../data/qualifyQuestions';
 import { adminApi } from '../lib/adminApi';
 import Seo from '../components/common/Seo';
 import AttendanceTab from '../components/admin/AttendanceTab';
+import PdfPagesTab from '../components/admin/PdfPagesTab';
 import RefundCaptcha from '../components/admin/RefundCaptcha';
 import { CODES_FROM_CRM } from '../lib/menlerCrm';
 import EditPaymentModal from '../components/admin/EditPaymentModal';
@@ -2588,6 +2589,7 @@ const TABS = [
   { key: 'leads', label: 'Leads' },
   { key: 'users', label: 'Paid users' },
   { key: 'campaigns', label: 'Campaigns' },
+  { key: 'pdfpages', label: 'PDF pages' },
   { key: 'attendance', label: 'Attendance' },
   { key: 'shortlinks', label: 'Short links' },
   { key: 'certificates', label: 'Certificates' },
@@ -2638,6 +2640,7 @@ function AdminPanel({ onLogout }) {
         {!searching && tab === 'leads' && <LeadsTab />}
         {!searching && tab === 'users' && <UsersTab />}
         {!searching && tab === 'campaigns' && <CampaignsTab />}
+        {!searching && tab === 'pdfpages' && <PdfPagesTab />}
         {!searching && tab === 'shortlinks' && <ShortLinksTab />}
         {!searching && tab === 'certificates' && <CertificatesTab />}
         {!searching && tab === 'attendance' && <AttendanceTab />}

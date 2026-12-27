@@ -77,6 +77,7 @@ export default function Navbar() {
     location.pathname.startsWith('/studio') ||
     location.pathname.startsWith('/ai-kickstarter') ||
     location.pathname.startsWith('/campaign/') ||
+    location.pathname.startsWith('/free/') ||
     location.pathname.startsWith('/checkout')
   ) return null;
 

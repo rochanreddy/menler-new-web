@@ -5104,3 +5104,28 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
   .cox-later p { color: rgba(238,237,254,0.75); }
   .cox-later button { color: #fff; }
 }
+
+/* ── Admin: PDF pages ── */
+.pdfp-drop { margin-bottom: 16px; border: 1.5px dashed rgba(83,74,183,0.4); }
+.pdfp-drop.is-over { background: var(--cloud); border-color: var(--specialist); }
+.pdfp-drop > .admin-muted { margin: 0 0 14px; }
+.pdfp-drop .admin-btn--primary, .pdfp-row .admin-btn--primary { width: auto; margin: 0 10px 0 0; padding: 9px 18px; font-size: 13px; }
+.pdfp-card { margin-bottom: 14px; }
+.pdfp-card.is-new { border: 1.5px solid var(--placed); }
+.pdfp-ready { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--forest); }
+.pdfp-head, .pdfp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pdfp-row { margin-top: 14px; }
+.pdfp-row .admin-btn--primary { margin: 0; }
+.pdfp-link { font-size: 15px; font-weight: 700; color: var(--specialist); overflow-wrap: anywhere; }
+.pdfp-state { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--parchment); color: #5f5e5a; }
+.pdfp-state.is-live { background: #e0f4ec; color: var(--forest); }
+.pdfp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+.pdfp-fields label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.pdfp-fields .admin-search { min-width: 0; width: 100%; box-sizing: border-box; }
+.pdfp-files { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13.5px; overflow-wrap: anywhere; }
+.pdfp-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pdfp-file { position: relative; overflow: hidden; }
+.pdfp-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.pdfp-file:focus-within { outline: 2px solid var(--specialist); outline-offset: 2px; }
+.pdfp-file.is-off { opacity: .55; }
+.pdfp-error { margin: 12px 0 0; font-size: 13.5px; color: #a3211a; }

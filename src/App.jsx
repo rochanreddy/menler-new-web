@@ -36,6 +36,7 @@ const About = lazy(() => import('./pages/About'));
 const Courses = lazy(() => import('./pages/Courses'));
 const Admin = lazy(() => import('./pages/Admin'));
 const BlogPortal = lazy(() => import('./pages/BlogPortal'));
+const PdfPage = lazy(() => import('./pages/PdfPage'));
 const Policy = lazy(() => import('./pages/Policy'));
 const PayTest = lazy(() => import('./pages/PayTest'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -142,6 +143,8 @@ export default function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/blog-portal" element={<BlogPortal />} />
             <Route path="/pay-test" element={<PayTest />} />
+            {/* A PDF shared from the admin: details first, then the PDF. */}
+            <Route path="/free/:slug" element={<PdfPage />} />
             <Route path="/policy/:slug" element={<Policy />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

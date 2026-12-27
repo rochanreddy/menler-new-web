@@ -167,6 +167,29 @@ export const adminApi = {
   saveCampaign: (slug, body) =>
     api(`/admin/campaigns/${encodeURIComponent(slug)}`, { method: 'PUT', body }),
 
+  // PDF pages: upload a PDF, get a link that asks for details first.
+  getPdfPages: () => api('/admin/pdf-pages'),
+  /** Uploads a PDF as a new page, or onto the page `id`. onProgress gets 0 to 100. */
+  uploadPdf: (file, { id, title, slug } = {}, onProgress = () => {}) => new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest(); // fetch() cannot report upload progress
+    xhr.open('POST', `${API_URL}/admin/pdf-pages${id ? `/${encodeURIComponent(id)}/files` : ''}${qs({ name: file.name, title, slug })}`);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('Content-Type', 'application/pdf');
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onerror = () => reject(new Error('The upload was interrupted. Check your connection and try again.'));
+    xhr.onload = () => {
+      let data = null;
+      try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status >= 200 && xhr.status < 300 && data) resolve(data);
+      else reject(new Error(data?.error || 'Upload failed. Please try again.'));
+    };
+    xhr.send(file);
+  }),
+  updatePdfPage: (id, body) => api(`/admin/pdf-pages/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
+  deletePdfPage: (id) => api(`/admin/pdf-pages/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  deletePdfFile: (id, fileId) =>
+    api(`/admin/pdf-pages/${encodeURIComponent(id)}/files/${encodeURIComponent(fileId)}`, { method: 'DELETE' }),
+
   // Branded URL shortener (admin-only).
   getShortLinks: () => api('/admin/shortlinks'),
   createShortLink: (body) => api('/admin/shortlinks', { method: 'POST', body }),

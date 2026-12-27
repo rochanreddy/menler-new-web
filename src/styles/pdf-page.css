@@ -1,0 +1,26 @@
+/* /free/:slug — a shared PDF. Mostly opened on phones, from a social post. */
+.pdfpg { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: var(--cloud); color: var(--ink); }
+.pdfpg-card { width: 100%; max-width: 440px; background: var(--white); border-radius: 18px; padding: 32px 28px; box-shadow: 0 12px 40px rgba(38, 33, 92, .1); }
+.pdfpg-logo { display: inline-block; margin-bottom: 28px; text-decoration: none; }
+.pdfpg h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 10px; overflow-wrap: anywhere; }
+.pdfpg-lead { font-size: 16px; line-height: 1.5; margin: 0 0 10px; }
+.pdfpg-note { font-size: 15px; line-height: 1.5; color: #5f5e5a; margin: 0 0 20px; }
+.pdfpg form { display: grid; gap: 14px; }
+.pdfpg label, .pdfpg-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+/* 16px text: anything smaller makes iPhones zoom in when a field is tapped. */
+.pdfpg label input, .pdfpg-field .phone-field { width: 100%; min-width: 0; height: 48px; flex: none; box-sizing: border-box; border: 1px solid #b9b5dc; border-radius: 10px; background: var(--white); color: var(--ink); font-family: inherit; font-size: 16px; font-weight: 400; }
+.pdfpg label input { padding: 0 14px; }
+.pdfpg-field .phone-field > * { font-size: 16px; font-family: inherit; color: var(--ink); padding-left: 12px; outline: none; }
+.pdfpg label input:focus, .pdfpg-field .phone-field:focus-within { outline: 2px solid var(--specialist); outline-offset: 1px; border-color: var(--specialist); }
+.pdfpg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.pdfpg-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; box-sizing: border-box; border: 0; border-radius: 10px; background: var(--specialist); color: var(--white); font-family: inherit; font-size: 16px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pdfpg-btn:hover { background: var(--ink); }
+.pdfpg-btn:focus-visible, .pdfpg-open:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pdfpg-btn:disabled { opacity: .6; cursor: default; }
+.pdfpg-error { margin: 0; font-size: 14px; color: #a3211a; }
+.pdfpg-fine { margin: 0; font-size: 12.5px; line-height: 1.5; color: #5f5e5a; }
+.pdfpg-fine a { color: var(--specialist); }
+.pdfpg-files { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 24px; }
+.pdfpg-name { display: block; font-size: 15px; font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+.pdfpg-open { display: block; text-align: center; padding: 12px; font-size: 14px; color: var(--specialist); }
+@media (max-width: 480px) { .pdfpg-card { padding: 26px 20px; } }

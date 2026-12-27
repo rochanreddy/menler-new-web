@@ -21,7 +21,7 @@ function tracked(params, key) {
   }
 }
 
-function getTracking() {
+export function getTracking() {
   const params = new URLSearchParams(window.location.search);
   return {
     utm_source: tracked(params, 'utm_source'),
