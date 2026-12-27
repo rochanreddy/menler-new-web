@@ -106,7 +106,7 @@ function normalizePhone(p) {
 // Internal keys that must never be forwarded to the CRM as custom fields:
 // a spent OTP token, the honeypot, an internal PDF path, and the resource-name
 // array that is already sent as the scalar `resource` string.
-const CRM_EXCLUDE = new Set(['otp_token', 'hp_field', 'resource_pdf', 'resource_items']);
+const CRM_EXCLUDE = new Set(['visitor_id', 'otp_token', 'hp_field', 'resource_pdf', 'resource_items']);
 
 // Map our lead document → Amplifeed's canonical payload keys.
 function buildAmplifeedPayload(lead) {
@@ -190,6 +190,8 @@ async function postWithRetry(url, options, attempts = 3) {
 export async function forwardLeadToCrm(lead) {
   const secret = AMPLIFEED_SECRET;
   if (!secret) return; // not configured → skip silently
+  // Set once Amplifeed is no longer used. Our own CRM reads leads from the database.
+  if (process.env.AMPLIFEED_FORWARD === 'off') return;
   // Amplifeed requires name + (email or phone); skip clearly invalid leads.
   if (!lead.email && !lead.phone) return;
   try {

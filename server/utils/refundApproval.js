@@ -34,6 +34,10 @@ const SITE_ORIGIN = process.env.SITE_ORIGIN || 'https://menler.in';
 // REFUND_APPROVER_PHONE on the server to hand approval to someone else.
 const APPROVER_PHONE = String(process.env.REFUND_APPROVER_PHONE || '919774396955').replace(/\D/g, '');
 
+// Set to our CRM's API address and the code comes from there instead of Amplifeed.
+// It checks and limits codes itself, so there is no security check to pass first.
+const CRM_URL = String(process.env.REFUND_CODES_FROM || '').trim().replace(/\/+$/, '');
+
 const TTL_MS = 10 * 60 * 1000; // Amplifeed's codes expire after 10 minutes.
 const pending = new Map(); // approvalId → { reqId, orderId, amount, note, expires }
 
@@ -47,6 +51,15 @@ export function maskedApproverPhone() {
   const local = APPROVER_PHONE.slice(-10);
   const cc = APPROVER_PHONE.slice(0, -10) || '91';
   return `+${cc} ${local.slice(0, 5)} •••${local.slice(-2)}`;
+}
+
+const refuse = (message, status = 400, extra = {}) => Object.assign(new Error(message), { status, ...extra });
+async function crm(path, body) {
+  let res;
+  try {
+    res = await fetch(`${CRM_URL}/api/otp/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  } catch { throw refuse('The CRM did not answer. Try again in a moment.', 502); }
+  return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }
 
 async function amplifeed(path, body) {
@@ -81,6 +94,11 @@ const SEND_ERRORS = {
  */
 export async function sendRefundCode({ orderId, amount, note, captchaToken }) {
   sweep();
+  if (CRM_URL) {
+    const s = await crm('send', { identifier: APPROVER_PHONE, channel: 'sms' });
+    if (!s.ok || !s.data.id) throw refuse(s.data.error || 'Could not send the code.', s.status >= 500 ? 502 : 400);
+    return remember({ reqId: s.data.id, orderId, amount, note });
+  }
   if (!captchaToken) {
     const err = new Error(SEND_ERRORS.CAPTCHA_REQUIRED);
     err.status = 400;
@@ -100,13 +118,17 @@ export async function sendRefundCode({ orderId, amount, note, captchaToken }) {
     err.status = r.status >= 500 ? 502 : 400;
     throw err;
   }
+  return remember({ reqId: r.data.reqId, orderId, amount, note, resendAfter: r.data.resendAfter });
+}
+
+function remember({ reqId, orderId, amount, note, resendAfter }) {
   // A new code replaces any earlier one for the same order.
   for (const [id, a] of pending) if (a.orderId === String(orderId)) pending.delete(id);
   const approvalId = crypto.randomBytes(18).toString('base64url');
   pending.set(approvalId, {
-    reqId: String(r.data.reqId), orderId: String(orderId), amount, note, expires: Date.now() + TTL_MS,
+    reqId: String(reqId), orderId: String(orderId), amount, note, expires: Date.now() + TTL_MS,
   });
-  return { approvalId, phone: maskedApproverPhone(), resendAfter: Number(r.data.resendAfter) || 30 };
+  return { approvalId, phone: maskedApproverPhone(), resendAfter: Number(resendAfter) || 30 };
 }
 
 /**
@@ -128,6 +150,15 @@ export async function verifyRefundCode({ approvalId, orderId, otp }) {
     const err = new Error('Enter the code sent to the phone.');
     err.status = 400;
     throw err;
+  }
+  if (CRM_URL) {
+    const c = await crm('check', { id: a.reqId, code });
+    if (!c.ok || !c.data.token) {
+      if (c.data.code === 'EXPIRED') { pending.delete(approvalId); throw refuse('This code can no longer be used. Send a new one.', 400, { expired: true }); }
+      throw refuse(c.data.error || 'That code could not be checked.', c.status >= 500 ? 502 : 400);
+    }
+    pending.delete(approvalId);
+    return { amount: a.amount, note: a.note };
   }
   const r = await amplifeed('/api/verify/v1/verify', { reqId: a.reqId, otp: code });
   if (!r.ok || r.data.verified !== true) {

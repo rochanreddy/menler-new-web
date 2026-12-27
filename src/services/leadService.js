@@ -5,6 +5,7 @@
  */
 
 import { apiFetch } from '../lib/apiFetch';
+import { visitorId } from '../lib/menlerCrm';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -40,6 +41,7 @@ function getTracking() {
     fbclid: tracked(params, 'fbclid'),
     page_url: window.location.href,
     referrer_url: document.referrer || '',
+    visitor_id: visitorId(),
   };
 }
 

@@ -4,6 +4,7 @@ import { adminApi } from '../lib/adminApi';
 import Seo from '../components/common/Seo';
 import AttendanceTab from '../components/admin/AttendanceTab';
 import RefundCaptcha from '../components/admin/RefundCaptcha';
+import { CODES_FROM_CRM } from '../lib/menlerCrm';
 import EditPaymentModal from '../components/admin/EditPaymentModal';
 import NotificationBell from '../components/admin/NotificationBell';
 import { SearchResults, UpcomingMasterclasses } from '../components/admin/DashboardExtras';
@@ -1483,12 +1484,12 @@ function UsersTab() {
                     <input className="admin-search" placeholder="e.g. Could not attend the batch" maxLength={100}
                       value={refundNote} disabled={refundBusy} onChange={(e) => setRefundNote(e.target.value)} />
                   </label>
-                  <RefundCaptcha key={refundCaptchaKey} onToken={setRefundCaptcha} />
+                  {!CODES_FROM_CRM && <RefundCaptcha key={refundCaptchaKey} onToken={setRefundCaptcha} />}
                   {refundErr && <div className="admin-note admin-note--bad">{refundErr}</div>}
                   <div className="admin-modal-foot">
                     <button className="admin-btn" type="button" onClick={() => setRefundRow(null)} disabled={refundBusy}>Cancel</button>
                     <button className="admin-btn admin-btn--danger" type="button" onClick={sendRefundOtp}
-                      disabled={refundBusy || !refundCaptcha || !(Number(refundAmount) > 0) || Number(refundAmount) > refundRow.amount}>
+                      disabled={refundBusy || (!refundCaptcha && !CODES_FROM_CRM) || !(Number(refundAmount) > 0) || Number(refundAmount) > refundRow.amount}>
                       {refundBusy ? 'Sending code…' : 'Send OTP to approve'}
                     </button>
                   </div>

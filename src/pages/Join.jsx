@@ -1,6 +1,8 @@
 import Seo from '../components/common/Seo';
 import Footer from '../components/layout/Footer';
 import AmplifeedOtpForm from '../components/common/AmplifeedOtpForm';
+import LeadForm from '../components/forms/LeadForm';
+import { CODES_FROM_CRM } from '../lib/menlerCrm';
 
 // Standalone verified-lead capture page (Amplifeed OTP form). Linkable from ads,
 // emails, socials, etc. The form verifies the email via OTP and pushes the lead
@@ -20,7 +22,7 @@ export default function Join() {
         <p className="section-sub" style={{ textAlign: 'center', margin: '0 auto 28px' }}>
           Verify your email and we'll reach out with the right AI learning path for you.
         </p>
-        <AmplifeedOtpForm />
+        {CODES_FROM_CRM ? <LeadForm source="join-page" ctaLabel="Join Menler" /> : <AmplifeedOtpForm />}
       </section>
       <Footer />
     </>

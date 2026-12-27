@@ -10,6 +10,7 @@
 // (safe to expose in front-end code — the webhook SECRET stays on the server).
 
 import { getVerifiedLead, saveVerifiedLead } from './verifiedSession';
+import { CODES_FROM_CRM, CRM_URL } from './menlerCrm';
 
 /* ── Local development only: skip the widget ──────────────────────────────
  *
@@ -52,7 +53,8 @@ export const WIDGET_ID = envWidget && envWidget.startsWith('wgt_') ? envWidget :
 export const TOKEN_AUTH = envToken && envToken.startsWith('otpta_') ? envToken : 'otpta_1juDK90sM71bSmXNY011--pZzgeMiLvf';
 
 // Amplifeed's embed loader. Exposes window.initSendOTP.
-const OTP_HOSTS = ['https://www.amplifeed.tech/embed/otp/v1/otp-provider.js'];
+// Our CRM's window answers to the same names, so only the address differs.
+const OTP_HOSTS = [CODES_FROM_CRM ? `${CRM_URL}/api/otp/widget.js` : 'https://www.amplifeed.tech/embed/otp/v1/otp-provider.js'];
 
 const getInit = () =>
   (typeof window !== 'undefined' && (window.initSendOTP || window.initSendOtp)) || null;
