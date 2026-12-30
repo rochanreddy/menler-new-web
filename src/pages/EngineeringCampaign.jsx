@@ -5,7 +5,7 @@ import Reveal from '../components/common/Reveal';
 import Seo from '../components/common/Seo';
 import { useToast } from '../components/common/Toast';
 import { verifySmsOtp, verifyEmailOtp } from '../lib/amplifeedOtp';
-import { GOOGLE_REVIEWS, GOOGLE_URL } from '../data/reviews';
+import { GOOGLE_REVIEWS, GOOGLE_URL, LINKEDIN_POSTS } from '../data/reviews';
 import { COUNTRY_CODES } from '../data/countryCodes';
 import { submitLead } from '../services/leadService';
 import BackgroundField from '../components/forms/BackgroundField';
@@ -135,6 +135,71 @@ function GoogleReviews() {
   );
 }
 
+/* What learners posted on LinkedIn: one row, swipe or use the arrows. */
+function LinkedInPosts() {
+  const row = useRef(null);
+  const [at, setAt] = useState({ start: true, end: false });
+  // Our own glide: the browser's smooth scroll stutters against scroll-snap and drops quick clicks.
+  const glide = useRef({ raf: 0, to: null });
+  const stop = () => {
+    cancelAnimationFrame(glide.current.raf);
+    glide.current.to = null;
+    if (row.current) row.current.style.scrollSnapType = '';
+  };
+  useEffect(() => () => cancelAnimationFrame(glide.current.raf), []);
+  const turn = (d) => {
+    const el = row.current;
+    const step = el.firstChild.offsetWidth + 14;
+    const max = el.scrollWidth - el.clientWidth;
+    const from = el.scrollLeft;
+    const to = Math.max(0, Math.min(max, Math.round((glide.current.to ?? from) / step + d) * step));
+    cancelAnimationFrame(glide.current.raf);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollLeft = to; return; }
+    glide.current.to = to;
+    el.style.scrollSnapType = 'none';
+    let t0;
+    const frame = (t) => {
+      t0 ??= t;
+      const k = Math.min(1, (t - t0) / 650);
+      el.scrollLeft = from + (to - from) * (1 - (1 - k) ** 4);
+      if (k < 1) glide.current.raf = requestAnimationFrame(frame); else stop();
+    };
+    glide.current.raf = requestAnimationFrame(frame);
+  };
+  const moved = (e) => {
+    const { scrollLeft, clientWidth, scrollWidth } = e.currentTarget;
+    const start = scrollLeft < 8;
+    const end = scrollLeft + clientWidth > scrollWidth - 8;
+    if (start !== at.start || end !== at.end) setAt({ start, end });
+  };
+  return (
+    <div className="fd-li">
+      <div className="fd-li-top">
+        <h3>What learners posted <em>on LinkedIn</em></h3>
+        <div className="fd-li-nav">
+          <button type="button" onClick={() => turn(-1)} disabled={at.start} aria-label="Previous posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>
+          <button type="button" onClick={() => turn(1)} disabled={at.end} aria-label="Next posts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg></button>
+        </div>
+      </div>
+      <div className="fd-li-row" ref={row} onScroll={moved} onWheel={stop} onPointerDown={stop}>
+        {LINKEDIN_POSTS.map((p) => (
+          <figure key={p.name}>
+            <p className="fd-li-tag"><b>{p.about}</b>{p.made && <span>Built {p.made}</span>}</p>
+            <blockquote>{p.text}</blockquote>
+            <figcaption>
+              <span className="fd-say-av" aria-hidden="true">{initials(p.name)}</span>
+              <span className="fd-say-who"><b>{p.name}</b><small>{p.who}</small></span>
+              <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} on LinkedIn`}>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z" /></svg>
+              </a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function TestimonialSection() {
   const [lead, setLead] = useState(0);
   const turn = (d) => setLead((n) => (n + d + LEAD_QUOTES.length) % LEAD_QUOTES.length);
@@ -158,6 +223,7 @@ function TestimonialSection() {
         {SIDE_QUOTES.map((q, i) => <Quote q={q} className={`q${i + 2}`} key={q.name} />)}
       </Reveal>
       <Reveal><GoogleReviews /></Reveal>
+      <Reveal><LinkedInPosts /></Reveal>
     </section>
   );
 }

@@ -13,6 +13,18 @@ export const GOOGLE_REVIEWS = [
   { name: 'Shivangi Singh', key: 'always willing to help', text: 'Had a really good experience with Menler Learning System. The team is supportive, professional, and always willing to help.' },
 ];
 
+/* ── What learners posted about Menler on LinkedIn, word for word, whole sentences only.
+ * "about" says which Menler course or session it was; "made" is what they built in it. ── */
+export const LINKEDIN_POSTS = [
+  { name: 'Sk Vaseevulla', who: 'B.Tech CSE student', about: 'AI Generalist', made: 'StudyPilot AI', url: 'https://www.linkedin.com/in/sk-vaseevulla-170352375/', text: 'Building StudyPilot AI gave me hands-on experience in integrating AI into a full-stack application, designing backend APIs, managing databases, implementing authentication, troubleshooting real deployment challenges, and improving application security.' },
+  { name: 'Suvan Garg', who: 'BBA student, Christ University', about: 'AI Kickstarter', made: 'a GPA calculator', url: 'https://www.linkedin.com/in/suvan-garg-254219434/', text: 'Two weeks ago, working out my GPA was just something that frustrated me. Today it\'s a working project.' },
+  { name: 'Gowtham Gedela', who: 'BBA, Christ University', about: 'AI Kickstarter', made: 'Content Engine', url: 'https://www.linkedin.com/in/gowtham-gedela-67b141376/', text: 'The certificate is nice, but the habits I built in those 14 days matter more.' },
+  { name: 'Anushka Nawariya', who: 'AI Generalist Fellow', about: 'AI Generalist Fellowship', made: 'Gloss, a study app', url: 'https://www.linkedin.com/in/anushka-nawariya/', text: 'Watching a personal study system turn into a real product without writing code has been one of the best parts of this journey.' },
+  { name: 'Manav Malhotra', who: 'IIM Ranchi MBA ’28', about: 'AI Kickstarter', made: 'AI market research', url: 'https://www.linkedin.com/in/manav21/', text: 'Two weeks ago, AI-powered market research was just an idea. Today, it’s a completed project.' },
+  { name: 'Ishika Mahawar', who: 'CA Inter student', about: 'Live masterclass', url: 'https://www.linkedin.com/in/ishika-mahawar/', text: 'Claude isn\'t just for generating content — it\'s a thinking partner that can break down any messy, ambiguous problem into a clear, step-by-step action plan.' },
+  { name: 'Ayushi Rawat', who: 'B.Tech AI & ML student', about: 'Live masterclass', url: 'https://www.linkedin.com/in/ayushi-rawat-295656376/', text: 'Building a portfolio doesn\'t have to be overwhelming; with the right approach and AI assistance, it becomes much more accessible.' },
+];
+
 /* Where people review Menler. Shown on /about, linked from the footer, and
  * baked into the crawlable HTML. The numbers are the sites' own on the date
  * below: check them when you change this file. They are deliberately not marked
