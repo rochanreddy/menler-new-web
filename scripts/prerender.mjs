@@ -20,7 +20,6 @@ import { FDE_PHASES, FDE_AUDIENCE, FDE_HIGHLIGHTS, FDE_START, FDE_SEO, FDE_GUIDE
 import { COURSES, COURSES_SEO, COURSES_FAQS, COURSES_UPDATED } from '../src/data/coursesData.js';
 import { ABOUT_FAQS, ABOUT_STORY, ABOUT_VALUES, COMMUNITY_PERKS, APTITUDE_CARDS, APTITUDE_DOMAINS } from '../src/data/pageCopy.js';
 import { GOOGLE_REVIEWS, REVIEW_SITES, REVIEWS_CHECKED } from '../src/data/reviews.js';
-import { GUIDES, GUIDES_SEO, guideDate, guideBySlug } from '../src/data/guides.js';
 import { BLOG_POSTS as FILE_POSTS } from '../src/data/blogData.js';
 
 const SITE = 'https://menler.in';
@@ -189,29 +188,6 @@ function coursesHtml() {
     `<tr><th>Choose it if</th>${COURSES.map((c) => `<td>${esc(c.pick)}</td>`).join('')}</tr>` +
     keys.map((k) => `<tr><th>${esc(k)}</th>${COURSES.map((c) => `<td>${esc(c.rows[k])}</td>`).join('')}</tr>`).join('') +
     `</tbody></table><p>Last updated ${COURSES_UPDATED.label}.</p>`
-  );
-}
-
-// /guides: the articles, from the same data the page renders.
-function guideLinks(guides) {
-  return `<ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a>: ${esc(g.description)}</li>`).join('')}</ul>`;
-}
-function guideHtml(g) {
-  const block = (b) => {
-    if (b.type === 'list') return `<ul>${b.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
-    if (b.type === 'steps') return `<ol>${b.items.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.text)}</li>`).join('')}</ol>`;
-    if (b.type === 'table') {
-      return `<table><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
-        b.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('') + '</tbody></table>';
-    }
-    return `<p>${esc(b.text)}</p>`;
-  };
-  return (
-    `<p>By Menler. Updated ${guideDate(g.updated)}.</p>` +
-    g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.blocks.map(block).join('')}`).join('') +
-    '<h2>Common questions</h2>' + g.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('') +
-    `<h2>${esc(g.cta.title)}</h2><p>${esc(g.cta.text)} <a href="${g.cta.href}">${esc(g.cta.label)}</a></p>` +
-    '<h2>Read next</h2>' + guideLinks(g.related.map(guideBySlug))
   );
 }
 
@@ -398,22 +374,6 @@ const STATIC_ROUTES = [
     jsonLd: [PROGRAM_LIST, faqOf(COURSES_FAQS), crumbs([{ name: 'Home', path: '/' }, { name: 'Menler courses', path: '/courses' }])],
   },
   {
-    path: '/guides', file: 'guides.html', nav: 'Guides',
-    title: GUIDES_SEO.title,
-    description: GUIDES_SEO.description,
-    keywords: GUIDES_SEO.keywords,
-    h1: GUIDES_SEO.h1,
-    intro: GUIDES_SEO.intro,
-    extraHtml: guideLinks(GUIDES),
-    jsonLd: [
-      {
-        '@context': 'https://schema.org', '@type': 'ItemList', name: 'Menler AI guides',
-        itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${SITE}/guides/${g.slug}` })),
-      },
-      crumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }]),
-    ],
-  },
-  {
     // Held back from search while the blog is still being trialled. noindex
     // rather than a robots.txt block: Google has to fetch a page to see that
     // it should drop it, so disallowing crawling would freeze whatever is
@@ -562,39 +522,6 @@ const PROJECT_ROUTES = PROJECTS.map((p) => ({
   ],
 }));
 
-const GUIDE_ROUTES = GUIDES.map((g) => ({
-  path: `/guides/${g.slug}`,
-  file: `guides/${g.slug}.html`,
-  nav: g.title,
-  type: 'article',
-  title: g.metaTitle,
-  description: g.description,
-  keywords: g.keywords,
-  h1: g.title,
-  intro: g.answer,
-  extraHtml: guideHtml(g),
-  jsonLd: [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Article',
-      '@id': `${SITE}/guides/${g.slug}#article`,
-      headline: g.title,
-      description: g.description,
-      abstract: g.answer,
-      image: `${SITE}/og-image.png`,
-      author: ORG,
-      publisher: ORG,
-      datePublished: g.published,
-      dateModified: g.updated,
-      mainEntityOfPage: `${SITE}/guides/${g.slug}`,
-      url: `${SITE}/guides/${g.slug}`,
-      inLanguage: 'en',
-    },
-    faqOf(g.faq),
-    crumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: g.title, path: `/guides/${g.slug}` }]),
-  ],
-}));
-
 // Policy pages.
 const POLICY_ROUTES = Object.entries(POLICIES).map(([slug, p]) => ({
   policy: p,   // the sections themselves, rendered into the fallback
@@ -607,7 +534,7 @@ const POLICY_ROUTES = Object.entries(POLICIES).map(([slug, p]) => ({
   intro: `${p.title} for Menler Learning Systems Private Limited.`,
 }));
 
-const ROUTES = [...STATIC_ROUTES, ...BLOG_ROUTES, ...PROJECT_ROUTES, ...GUIDE_ROUTES, ...POLICY_ROUTES];
+const ROUTES = [...STATIC_ROUTES, ...BLOG_ROUTES, ...PROJECT_ROUTES, ...POLICY_ROUTES];
 
 /* Whether the blog is advertised to answer engines. Derived from the routes so
  * it can't disagree with them: a blog held back from search shouldn't be
@@ -942,7 +869,7 @@ for (const route of ROUTES) {
   }
   writeFileSync(out, html, 'utf8');
 }
-console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} static + ${BLOG_ROUTES.length} blog posts + ${PROJECT_ROUTES.length} projects + ${GUIDE_ROUTES.length} guides + ${POLICY_ROUTES.length} policies) with baked-in SEO + structured data.`);
+console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} static + ${BLOG_ROUTES.length} blog posts + ${PROJECT_ROUTES.length} projects + ${POLICY_ROUTES.length} policies) with baked-in SEO + structured data.`);
 
 // Sitemap ------------------------------------------------------------------
 // Auto-generated from the SAME ROUTES list, so every prerendered indexable page
@@ -965,12 +892,10 @@ const LAST_CHANGED = {
   '/community': '2026-12-20',
   '/resources': '2026-10-21',
   '/events': '2026-12-31',
-  '/guides': GUIDES.map((g) => g.updated).sort().at(-1),
 };
 const lastChanged = (path) => {
   if (LAST_CHANGED[path]) return LAST_CHANGED[path];
   if (path.startsWith('/projects/')) return '2026-07-17';
-  if (path.startsWith('/guides/')) return GUIDES.find((g) => path === `/guides/${g.slug}`)?.updated;
   if (path.startsWith('/policy/')) return '2026-06-10';
   if (path.startsWith('/blog/')) return BLOG_POSTS.find((p) => path === `/blog/${p.slug}`)?.datePublished?.slice(0, 10);
   return null;
@@ -978,7 +903,6 @@ const lastChanged = (path) => {
 const sitemapMeta = (path) => {
   if (path === '/') return { priority: '1.0', changefreq: 'weekly' };
   if (['/generalist', '/ai-engineering', '/kickstarter', '/courses'].includes(path)) return { priority: '0.9', changefreq: 'weekly' };
-  if (path === '/guides' || path.startsWith('/guides/')) return { priority: '0.8', changefreq: 'monthly' };
   if (['/aptitude', '/resources'].includes(path)) return { priority: '0.8', changefreq: 'weekly' };
   if (path === '/blog') return { priority: '0.6', changefreq: 'weekly' };
   if (path.startsWith('/blog/')) return { priority: '0.5', changefreq: 'monthly' };
@@ -1073,9 +997,6 @@ ${PROGRAM_FACTS.map(([name, path, desc]) => `- [${name}](${SITE}${path}): ${desc
 - [Community](${SITE}/community): The Menler community on WhatsApp — updates, resources and support.
 - [Events](${SITE}/events): Live workshops and sessions, with recordings and downloadable resources.
 
-## Guides
-${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}): ${g.description}`).join('\n')}
-
 ## About
 - [Compare Menler courses](${SITE}/courses): ${COURSES_SEO.intro}
 - [Student login](https://lms.menler.in): Where enrolled students log in for classes, recordings, assignments and certificates.
@@ -1126,10 +1047,6 @@ ${PROGRAM_FACTS.map(([name, path, desc]) => `### ${name}\n\n${SITE}${path}\n\n${
 
 ## Pages
 ${STATIC_ROUTES.filter((r) => !r.noindex).map((r) => `- **${r.nav}** (${SITE}${r.path}) — ${clean(r.intro || r.description)}`).join('\n')}
-
-## Guides
-
-${GUIDES.map((g) => `### ${g.title}\n\n${SITE}/guides/${g.slug} · updated ${g.updated}\n\n${g.answer}\n\n${g.faq.map((f) => `**${f.q}**\n\n${f.a}\n`).join('\n')}`).join('\n')}
 
 ## Frequently asked questions
 

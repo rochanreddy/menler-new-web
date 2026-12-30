@@ -23,8 +23,6 @@ const AgentsWorkshopCampaign = lazy(() => import('./pages/AgentsWorkshopCampaign
 const Engineering = lazy(() => import('./pages/Engineering'));
 
 const Projects = lazy(() => import('./pages/Projects'));
-const Guide = lazy(() => import('./pages/Guides'));
-const GuidesIndex = lazy(() => import('./pages/Guides').then((m) => ({ default: m.GuidesIndex })));
 const Outcomes = lazy(() => import('./pages/Outcomes'));
 const Aptitude = lazy(() => import('./pages/Aptitude'));
 const Report = lazy(() => import('./pages/Report'));
@@ -128,8 +126,6 @@ export default function App() {
             <Route path="/engineering" element={<Navigate to={FDE_PATH} replace />} />
             <Route path="/ai-forward-deployed-engineer-course" element={<Navigate to={FDE_PATH} replace />} />
             <Route path="/ai-engineering-course" element={<Navigate to={FDE_PATH} replace />} />
-            <Route path="/guides" element={<GuidesIndex />} />
-            <Route path="/guides/:slug" element={<Guide />} />
             <Route path="/projects/:slug" element={<Projects />} />
             <Route path="/outcomes" element={<Outcomes />} />
             <Route path="/aptitude" element={<Aptitude />} />

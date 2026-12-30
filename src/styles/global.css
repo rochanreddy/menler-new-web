@@ -5148,33 +5148,3 @@ button.mag-card { width: 100%; text-align: left; background: none; border: none;
 .pdfp-file:focus-within { outline: 2px solid var(--specialist); outline-offset: 2px; }
 .pdfp-file.is-off { opacity: .55; }
 .pdfp-error { margin: 12px 0 0; font-size: 13.5px; color: #a3211a; }
-
-/* ── /guides ── */
-.gd-page { background: var(--parchment); }
-.gd-article { max-width: 720px; margin: 0 auto; }
-.gd-h1 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: clamp(32px, 5vw, 46px); line-height: 1.12; color: var(--ink); text-wrap: balance; }
-.gd-crumbs { margin-bottom: 14px; font-size: 14px; }
-.gd-crumbs a { color: var(--specialist); }
-.gd-meta { margin-top: 12px; font-size: 14.5px; line-height: 1.6; color: rgba(38,33,92,0.72); }
-.gd-answer { margin-top: 26px; font-size: 19px; line-height: 1.6; color: var(--ink); }
-.gd-h2 { margin-top: 44px; font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 27px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
-.gd-p, .gd-list li, .gd-steps li { font-size: 16.5px; line-height: 1.65; color: var(--ink); }
-.gd-p { margin-top: 14px; }
-.gd-list { margin: 14px 0 0; padding-left: 22px; list-style: disc; }
-.gd-list li + li { margin-top: 8px; }
-.gd-steps { margin: 14px 0 0; padding-left: 24px; list-style: decimal; }
-.gd-steps li + li { margin-top: 14px; }
-.gd-steps strong { display: block; }
-.gd-table { min-width: 600px; }
-.gd-table thead th { font-size: 17px; }
-.gd-cards { list-style: none; margin: 26px 0 0; padding: 0; border-top: 1px solid rgba(38,33,92,0.14); }
-.gd-cards li { border-bottom: 1px solid rgba(38,33,92,0.14); }
-.gd-cards a { display: block; padding: 20px 0; color: var(--ink); text-decoration: none; }
-.gd-cards h2, .gd-cards h3 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 22px; line-height: 1.25; }
-.gd-cards a:hover h2, .gd-cards a:hover h3 { color: var(--specialist); }
-.gd-cards p { margin-top: 6px; font-size: 15px; line-height: 1.6; }
-.gd-cards span { display: block; margin-top: 6px; font-size: 13.5px; color: rgba(38,33,92,0.72); }
-.gd-cta { margin-top: 48px; padding: 28px; border-radius: 12px; background: #fff; border: 1px solid rgba(38,33,92,0.12); }
-.gd-cta h2 { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 24px; color: var(--ink); }
-.gd-cta p { margin: 8px 0 18px; font-size: 15.5px; line-height: 1.6; color: var(--ink); }
-.gd-cta .btn-primary { display: inline-block; text-decoration: none; }

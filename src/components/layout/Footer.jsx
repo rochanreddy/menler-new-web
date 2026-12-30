@@ -74,7 +74,6 @@ export default function Footer() {
           <ul className="footer-links">
             <li><FooterLink to="/aptitude">AI Aptitude Test</FooterLink></li>
             <li><FooterLink to="/resources">Library</FooterLink></li>
-            <li><FooterLink to="/guides">Guides</FooterLink></li>
             <li><FooterLink to="/events">Events</FooterLink></li>
             <li><a href="https://lms.menler.in">Student login</a></li>
           </ul>
