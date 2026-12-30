@@ -596,8 +596,8 @@ export default function Aptitude() {
   return (
     <>
       <Seo
-        title="AI Aptitude Test — Free AI Readiness Assessment | Menler"
-        description="Take the free AI Aptitude Test — a 10-question AI readiness assessment. Get a personalised score and learning roadmap. No signup to start."
+        title="Menler AI Aptitude Test — Free AI Readiness Assessment"
+        description="Free AI aptitude test: 10 questions, about 10 minutes. Get your AI readiness score, a learning roadmap and course suggestions. No signup to start."
         keywords="AI aptitude test, AI readiness test, AI test, AI assessment, free AI test, AI generalist mock test, AI engineering mock test, AI workflow aptitude test, AI beginner assessment test, Claude API engineering test, agentic AI engineering test, AI skills assessment, AI career test"
         path="/aptitude"
         jsonLd={{ '@context': 'https://schema.org', '@type': 'Quiz', name: 'AI Aptitude Test', about: 'AI readiness assessment', educationalLevel: 'Beginner to Advanced', provider: { '@type': 'Organization', name: 'Menler', sameAs: 'https://menler.in' } }}

@@ -207,7 +207,7 @@ export default function Generalist() {
           duplicate, with no price or schedule. */}
       <Seo
         title="AI Generalist Course & Fellowship — No-Code, Claude AI | Menler"
-        description="Menler's AI Generalist Fellowship: a 10-week no-code AI generalist course for professionals and students in India. Learn Claude, ChatGPT and AI automation for marketing, finance, product, HR & ops — with placement support."
+        description="Live 10-week AI generalist course in India, no coding needed. Learn Claude, ChatGPT and AI automation for your own field, with projects and placement support."
         keywords="AI generalist, AI generalist course, AI generalist program, AI generalist fellowship, AI generalist course India, generalist AI course, generalist program, generalist fellowship, Menler generalist, become an AI generalist, what is an AI generalist, no-code AI course, AI course for non-tech professionals, AI course for professionals, AI workflows course, AI automation course, Claude AI Generalist, Claude AI course, best AI course India"
         path="/generalist"
       />

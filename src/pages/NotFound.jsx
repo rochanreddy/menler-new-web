@@ -4,10 +4,10 @@ import Seo from '../components/common/Seo';
 
 const LINKS = [
   { label: 'Programs', path: '/#programs' },
-  { label: 'Outcomes', path: '/outcomes' },
+  { label: 'Compare courses', path: '/courses' },
   { label: 'AI Aptitude Test', path: '/aptitude' },
   { label: 'Resources', path: '/resources' },
-  { label: 'Blog', path: '/blog' },
+  { label: 'Guides', path: '/guides' },
 ];
 
 export default function NotFound() {

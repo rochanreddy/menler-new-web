@@ -13,7 +13,7 @@ export const HOME_FAQS = [
   },
   {
     q: 'What is Menler Fellowship and how is it different from other AI courses in India?',
-    a: "Menler Fellowship is India's only Claude-native AI specialist program. Unlike generic AI courses that survey ChatGPT and prompt-engineering basics, Menler goes deep on a single, market-leading model — Claude — and applies it to seven specific career domains. Every fellow ships a portfolio of domain-specific projects, sits a Claude Specialist certification exam, and is matched to a placed role through Demo Day. The fellowship has two paths: the 10-week Generalist (no coding required) and the 12-week Engineering (Python or JavaScript required) — both leading to a recognised AI Specialist credential.",
+    a: "Menler Fellowship is India's only Claude-native AI specialist program. Unlike generic AI courses that survey ChatGPT and prompt-engineering basics, Menler goes deep on a single, market-leading model — Claude — and applies it to seven specific career domains. Every fellow ships a portfolio of domain-specific projects, sits a Claude Specialist certification exam, and is matched to a placed role through Demo Day. The fellowship has two paths: the 10-week Generalist (no coding required) and the 12-week Engineering (basic coding helps but is not required) — both leading to a recognised AI Specialist credential.",
   },
   {
     q: 'Who should apply to the Claude AI Generalist program?',
@@ -73,7 +73,7 @@ export const GENERALIST_FAQS = [
   },
   {
     q: 'What is the difference between an AI generalist and an AI engineer?',
-    a: "An AI generalist applies AI tools to business work — research, content, analysis, automation — without writing code. An AI engineer writes code to build the AI systems themselves: APIs, RAG pipelines, agents and evaluations. Menler teaches both: the AI Generalist Fellowship needs no coding, and the AI FDE Fellowship requires Python or JavaScript.",
+    a: "An AI generalist applies AI tools to business work — research, content, analysis, automation — without writing code. An AI engineer writes code to build the AI systems themselves: APIs, RAG pipelines, agents and evaluations. Menler teaches both: the AI Generalist Fellowship needs no coding, and in the AI FDE Fellowship basic coding helps, with the essentials covered in Week 1.",
   },
   {
     q: "I'm not a technical person. Can I still succeed in this Fellowship?",

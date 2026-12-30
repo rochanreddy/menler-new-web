@@ -20,6 +20,7 @@ import { FDE_PHASES, FDE_AUDIENCE, FDE_HIGHLIGHTS, FDE_START, FDE_SEO, FDE_GUIDE
 import { COURSES, COURSES_SEO, COURSES_FAQS, COURSES_UPDATED } from '../src/data/coursesData.js';
 import { ABOUT_FAQS, ABOUT_STORY, ABOUT_VALUES, COMMUNITY_PERKS, APTITUDE_CARDS, APTITUDE_DOMAINS } from '../src/data/pageCopy.js';
 import { GOOGLE_REVIEWS, REVIEW_SITES, REVIEWS_CHECKED } from '../src/data/reviews.js';
+import { GUIDES, GUIDES_SEO, guideDate, guideBySlug } from '../src/data/guides.js';
 import { BLOG_POSTS as FILE_POSTS } from '../src/data/blogData.js';
 
 const SITE = 'https://menler.in';
@@ -191,12 +192,35 @@ function coursesHtml() {
   );
 }
 
+// /guides: the articles, from the same data the page renders.
+function guideLinks(guides) {
+  return `<ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a>: ${esc(g.description)}</li>`).join('')}</ul>`;
+}
+function guideHtml(g) {
+  const block = (b) => {
+    if (b.type === 'list') return `<ul>${b.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    if (b.type === 'steps') return `<ol>${b.items.map((s) => `<li><strong>${esc(s.title)}.</strong> ${esc(s.text)}</li>`).join('')}</ol>`;
+    if (b.type === 'table') {
+      return `<table><thead><tr>${b.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+        b.rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`)).join('')}</tr>`).join('') + '</tbody></table>';
+    }
+    return `<p>${esc(b.text)}</p>`;
+  };
+  return (
+    `<p>By Menler. Updated ${guideDate(g.updated)}.</p>` +
+    g.sections.map((s) => `<h2>${esc(s.heading)}</h2>${s.blocks.map(block).join('')}`).join('') +
+    '<h2>Common questions</h2>' + g.faq.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('') +
+    `<h2>${esc(g.cta.title)}</h2><p>${esc(g.cta.text)} <a href="${g.cta.href}">${esc(g.cta.label)}</a></p>` +
+    '<h2>Read next</h2>' + guideLinks(g.related.map(guideBySlug))
+  );
+}
+
 // Routes --------------------------------------------------------------------
 const STATIC_ROUTES = [
   {
     path: '/', file: 'index.html', nav: 'Home',
-    title: "Menler — AI Courses India · AI Generalist Fellowship & Gen AI Kickstarter",
-    description: "Menler is India's Claude-native AI learning company. Become an AI generalist with the no-code AI Generalist Fellowship, start with the 14-day Gen AI Kickstarter, or build AI systems in the Engineering Fellowship.",
+    title: "Menler: AI Courses in India | AI Generalist & Gen AI Kickstarter",
+    description: "Live online AI courses in India. Start with the 14-day Gen AI Kickstarter, become an AI generalist without coding, or train as an AI Forward Deployed Engineer.",
     keywords: "Menler, Menler AI, AI courses India, best AI course India, AI generalist, AI generalist course, AI generalist fellowship, AI kickstarter, Gen AI Kickstarter, AI course for beginners, AI engineering fellowship, AI fellowship India, AI bootcamp India, no-code AI course, Claude AI course, learn AI India, AI upskilling India, AI certification India, AI careers India, top AI courses, best AI courses in India, Claude AI training, online AI course India",
     h1: "Menler — AI courses India: AI Generalist Fellowship & Gen AI Kickstarter",
     intro: 'AI courses and fellowships: the no-code AI Generalist Fellowship (Claude AI Generalist), the AI FDE Fellowship, and the 14-day Gen AI Kickstarter for beginners. Learn AI, build real projects, and get placement support.',
@@ -208,7 +232,7 @@ const STATIC_ROUTES = [
   {
     path: '/generalist', file: 'generalist.html', nav: 'AI Generalist Fellowship',
     title: "AI Generalist Course & Fellowship — No-Code, Claude AI | Menler",
-    description: "Menler's AI Generalist Fellowship: a 10-week no-code AI generalist course for professionals and students in India. Learn Claude, ChatGPT and AI automation for marketing, finance, product, HR & ops — with placement support.",
+    description: "Live 10-week AI generalist course in India, no coding needed. Learn Claude, ChatGPT and AI automation for your own field, with projects and placement support.",
     keywords: "AI generalist, AI generalist course, AI generalist program, AI generalist fellowship, AI generalist course India, generalist AI course, generalist program, generalist fellowship, Menler generalist, become an AI generalist, what is an AI generalist, no-code AI course, AI course for non-tech professionals, AI course for professionals, AI workflows course, AI automation course, Claude AI Generalist, Claude AI course, best AI course India",
     h1: 'AI Generalist Course & Fellowship — Claude AI Generalist',
     intro: 'The Menler AI Generalist Fellowship is a 10-week no-code AI generalist course for professionals and students — learn Claude and the wider AI stack, and apply AI workflows across marketing, finance, product, HR and operations, with real projects and placement support.',
@@ -272,7 +296,7 @@ const STATIC_ROUTES = [
   {
     path: '/kickstarter', file: 'kickstarter.html', nav: 'Gen AI Kickstarter',
     title: "Gen AI Kickstarter — 14-Day AI Course for Beginners | Menler",
-    description: "Menler's Gen AI Kickstarter is a 14-day AI course for complete beginners in India. Get hands-on with 10+ AI tools, ship 4 mini-builds and earn a certificate — no prerequisites, ₹4,999.",
+    description: "A 14-day live AI course for beginners in India. Use 10+ AI tools, ship 4 mini-builds and earn a certificate. No coding or experience needed. ₹4,999.",
     keywords: "AI Kickstarter, Gen AI Kickstarter, AI kickstarter course, kickstarter AI course, Menler kickstarter, generative AI course for beginners, AI course for beginners, beginner AI course India, AI bootcamp India, 14 day AI course, short AI course, learn AI from scratch, AI tools course, AI certificate course, best AI course for beginners",
     h1: 'Gen AI Kickstarter — AI Kickstarter Course for Beginners',
     intro: "Menler's Gen AI Kickstarter is a 14-day AI course for complete beginners — get hands-on with 10+ AI tools, ship 4 mini-builds and earn a fluency certificate, with no prerequisites.",
@@ -297,7 +321,7 @@ const STATIC_ROUTES = [
   {
     path: '/aptitude', file: 'aptitude.html', nav: 'AI Aptitude Test',
     title: 'Menler AI Aptitude Test — Free AI Readiness Assessment',
-    description: 'The Menler AI Aptitude Test is a free AI readiness assessment — answer a short set of questions and get a personalised score, a learning roadmap, and program recommendations. No signup to start.',
+    description: 'Free AI aptitude test: 10 questions, about 10 minutes. Get your AI readiness score, a learning roadmap and course suggestions. No signup to start.',
     keywords: 'menler aptitude, menler aptitude test, menler AI aptitude test, menler.in aptitude, menler AI test, AI aptitude test, AI readiness test, AI test, AI assessment, free AI test, AI generalist mock test, AI engineering mock test, AI workflow aptitude test, AI beginner assessment test, Claude API engineering test, agentic AI engineering test, AI skills assessment, AI career test',
     h1: 'Menler AI Aptitude Test',
     intro: 'The Menler AI Aptitude Test is a free AI readiness assessment — get a personalised score, a learning roadmap, and program recommendations. No signup to start.',
@@ -308,28 +332,6 @@ const STATIC_ROUTES = [
     ],
   },
   {
-    path: '/projects', file: 'projects.html', nav: 'What learners build',
-    title: 'AI Projects Built With Claude — What Menler Learners Ship | Menler',
-    description: 'Twenty real AI projects built by Menler learners — agents, RAG pipelines, automations and internal tools across product, finance, sales, HR and engineering.',
-    keywords: 'AI projects, Claude AI projects, AI portfolio projects, real AI projects India, AI agent projects, RAG project examples, AI automation examples, AI portfolio for jobs, what to build with Claude',
-    h1: 'What Menler learners build',
-    intro: 'Twenty real projects shipped during Menler fellowships — AI agents, RAG pipelines, automations and internal tools built with Claude across product, finance, sales, operations, HR and engineering.',
-    projectList: PROJECTS,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org', '@type': 'ItemList',
-        name: 'AI projects built by Menler learners',
-        description: 'Real AI projects shipped during Menler fellowships.',
-        numberOfItems: PROJECTS.length,
-        itemListElement: PROJECTS.map((p, i) => ({
-          '@type': 'ListItem', position: i + 1, name: p.title,
-          description: p.desc, url: `${SITE}/projects/${p.slug}`,
-        })),
-      },
-      crumbs([{ name: 'Home', path: '/' }, { name: 'What learners build', path: '/projects' }]),
-    ],
-  },
-  {
     path: '/resources', file: 'resources.html', nav: 'Resources',
     title: 'AI Learning Resources — Prompts, Templates & Guides | Menler',
     description: 'Free AI learning resources: a Claude prompt library, AI stack map, templates, cheat sheets and an AI glossary. The knowledge layer for the AI-native workforce.',
@@ -337,12 +339,13 @@ const STATIC_ROUTES = [
     h1: 'The Menler library — free AI learning resources',
     intro: 'Free AI learning resources: a Claude prompt library, an AI stack map, templates, cheat sheets and an AI glossary — the knowledge layer for the AI-native workforce.',
     packs: RESOURCE_PACKS,
+    projectList: PROJECTS, // shown on this page; the only crawlable links to the project pages
     jsonLd: [crumbs([{ name: 'Home', path: '/' }, { name: 'Resources', path: '/resources' }])],
   },
   {
     path: '/events', file: 'events.html', nav: 'Events',
     title: 'Free AI Masterclasses & Live Workshops India | Menler Events',
-    description: 'Free live AI masterclasses from Menler — hands-on sessions on Claude, AI careers and building real projects, led by people shipping AI work. Past sessions include downloadable resources.',
+    description: 'Free live AI masterclasses from Menler: hands-on sessions on Claude, AI careers and real projects, plus free resources from past sessions.',
     keywords: 'free AI workshop India, AI masterclass India, live AI classes, Claude workshop, AI webinar India, free AI training online, AI career session, Claude masterclass, online AI workshop, AI events India',
     h1: 'Expert AI masterclasses on Claude, careers and building',
     intro: 'Live, hands-on AI sessions with people shipping real AI work — practical skills, portfolio-worthy builds and honest answers. Attend the next one free, or download the resources from past sessions.',
@@ -393,6 +396,22 @@ const STATIC_ROUTES = [
     extraHtml: coursesHtml(),
     faqs: COURSES_FAQS,
     jsonLd: [PROGRAM_LIST, faqOf(COURSES_FAQS), crumbs([{ name: 'Home', path: '/' }, { name: 'Menler courses', path: '/courses' }])],
+  },
+  {
+    path: '/guides', file: 'guides.html', nav: 'Guides',
+    title: GUIDES_SEO.title,
+    description: GUIDES_SEO.description,
+    keywords: GUIDES_SEO.keywords,
+    h1: GUIDES_SEO.h1,
+    intro: GUIDES_SEO.intro,
+    extraHtml: guideLinks(GUIDES),
+    jsonLd: [
+      {
+        '@context': 'https://schema.org', '@type': 'ItemList', name: 'Menler AI guides',
+        itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${SITE}/guides/${g.slug}` })),
+      },
+      crumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }]),
+    ],
   },
   {
     // Held back from search while the blog is still being trialled. noindex
@@ -543,6 +562,39 @@ const PROJECT_ROUTES = PROJECTS.map((p) => ({
   ],
 }));
 
+const GUIDE_ROUTES = GUIDES.map((g) => ({
+  path: `/guides/${g.slug}`,
+  file: `guides/${g.slug}.html`,
+  nav: g.title,
+  type: 'article',
+  title: g.metaTitle,
+  description: g.description,
+  keywords: g.keywords,
+  h1: g.title,
+  intro: g.answer,
+  extraHtml: guideHtml(g),
+  jsonLd: [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      '@id': `${SITE}/guides/${g.slug}#article`,
+      headline: g.title,
+      description: g.description,
+      abstract: g.answer,
+      image: `${SITE}/og-image.png`,
+      author: ORG,
+      publisher: ORG,
+      datePublished: g.published,
+      dateModified: g.updated,
+      mainEntityOfPage: `${SITE}/guides/${g.slug}`,
+      url: `${SITE}/guides/${g.slug}`,
+      inLanguage: 'en',
+    },
+    faqOf(g.faq),
+    crumbs([{ name: 'Home', path: '/' }, { name: 'Guides', path: '/guides' }, { name: g.title, path: `/guides/${g.slug}` }]),
+  ],
+}));
+
 // Policy pages.
 const POLICY_ROUTES = Object.entries(POLICIES).map(([slug, p]) => ({
   policy: p,   // the sections themselves, rendered into the fallback
@@ -555,7 +607,7 @@ const POLICY_ROUTES = Object.entries(POLICIES).map(([slug, p]) => ({
   intro: `${p.title} for Menler Learning Systems Private Limited.`,
 }));
 
-const ROUTES = [...STATIC_ROUTES, ...BLOG_ROUTES, ...PROJECT_ROUTES, ...POLICY_ROUTES];
+const ROUTES = [...STATIC_ROUTES, ...BLOG_ROUTES, ...PROJECT_ROUTES, ...GUIDE_ROUTES, ...POLICY_ROUTES];
 
 /* Whether the blog is advertised to answer engines. Derived from the routes so
  * it can't disagree with them: a blog held back from search shouldn't be
@@ -601,11 +653,9 @@ function faqHtml(faqs) {
 /**
  * The index of what learners build.
  *
- * Two jobs. It is the page llms.txt already points answer engines at for "what
- * do Menler learners build" — which until now served the homepage, canonical
- * and all. And it is the only internal link to the twenty project pages that a
- * crawler without JavaScript can follow: they were in the sitemap and linked
- * from nowhere, which is discovery without any signal that they matter.
+ * Shown on /resources. There is no /projects list page: it is held back until the
+ * team has worked on it, so this is the only link to the project pages that a
+ * crawler without JavaScript can follow.
  */
 function projectListHtml(projects) {
   if (!Array.isArray(projects) || !projects.length) return '';
@@ -892,7 +942,7 @@ for (const route of ROUTES) {
   }
   writeFileSync(out, html, 'utf8');
 }
-console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} static + ${BLOG_ROUTES.length} blog posts + ${PROJECT_ROUTES.length} projects + ${POLICY_ROUTES.length} policies) with baked-in SEO + structured data.`);
+console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} static + ${BLOG_ROUTES.length} blog posts + ${PROJECT_ROUTES.length} projects + ${GUIDE_ROUTES.length} guides + ${POLICY_ROUTES.length} policies) with baked-in SEO + structured data.`);
 
 // Sitemap ------------------------------------------------------------------
 // Auto-generated from the SAME ROUTES list, so every prerendered indexable page
@@ -906,19 +956,21 @@ console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} st
 const today = new Date().toISOString().slice(0, 10);
 const LAST_CHANGED = {
   '/': '2026-12-31',
-  '/generalist': '2026-12-04',
+  '/generalist': '2026-12-31',
   '/ai-engineering': '2026-11-02',
-  '/kickstarter': '2026-11-02',
+  '/kickstarter': '2026-12-31',
   '/courses': COURSES_UPDATED.iso,
-  '/aptitude': '2026-12-20',
+  '/aptitude': '2026-12-31',
   '/about': '2026-12-31',
   '/community': '2026-12-20',
   '/resources': '2026-10-21',
-  '/projects': '2026-07-17',
+  '/events': '2026-12-31',
+  '/guides': GUIDES.map((g) => g.updated).sort().at(-1),
 };
 const lastChanged = (path) => {
   if (LAST_CHANGED[path]) return LAST_CHANGED[path];
-  if (path.startsWith('/projects/')) return LAST_CHANGED['/projects'];
+  if (path.startsWith('/projects/')) return '2026-07-17';
+  if (path.startsWith('/guides/')) return GUIDES.find((g) => path === `/guides/${g.slug}`)?.updated;
   if (path.startsWith('/policy/')) return '2026-06-10';
   if (path.startsWith('/blog/')) return BLOG_POSTS.find((p) => path === `/blog/${p.slug}`)?.datePublished?.slice(0, 10);
   return null;
@@ -926,6 +978,7 @@ const lastChanged = (path) => {
 const sitemapMeta = (path) => {
   if (path === '/') return { priority: '1.0', changefreq: 'weekly' };
   if (['/generalist', '/ai-engineering', '/kickstarter', '/courses'].includes(path)) return { priority: '0.9', changefreq: 'weekly' };
+  if (path === '/guides' || path.startsWith('/guides/')) return { priority: '0.8', changefreq: 'monthly' };
   if (['/aptitude', '/resources'].includes(path)) return { priority: '0.8', changefreq: 'weekly' };
   if (path === '/blog') return { priority: '0.6', changefreq: 'weekly' };
   if (path.startsWith('/blog/')) return { priority: '0.5', changefreq: 'monthly' };
@@ -1020,11 +1073,13 @@ ${PROGRAM_FACTS.map(([name, path, desc]) => `- [${name}](${SITE}${path}): ${desc
 - [Community](${SITE}/community): The Menler community on WhatsApp — updates, resources and support.
 - [Events](${SITE}/events): Live workshops and sessions, with recordings and downloadable resources.
 
+## Guides
+${GUIDES.map((g) => `- [${g.title}](${SITE}/guides/${g.slug}): ${g.description}`).join('\n')}
+
 ## About
 - [Compare Menler courses](${SITE}/courses): ${COURSES_SEO.intro}
 - [Student login](https://lms.menler.in): Where enrolled students log in for classes, recordings, assignments and certificates.
 - [About Menler](${SITE}/about): Menler's vision, approach and team, and Menler reviews from Google (learners) and AmbitionBox (employees).
-- [What learners build](${SITE}/projects): Real projects shipped by Menler learners across domains.
 
 ${BLOG_PUBLIC ? `## Blog
 ${BLOG_POSTS.filter((p) => p.body).map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${clean(p.excerpt)}`).join('\n')}
@@ -1071,6 +1126,10 @@ ${PROGRAM_FACTS.map(([name, path, desc]) => `### ${name}\n\n${SITE}${path}\n\n${
 
 ## Pages
 ${STATIC_ROUTES.filter((r) => !r.noindex).map((r) => `- **${r.nav}** (${SITE}${r.path}) — ${clean(r.intro || r.description)}`).join('\n')}
+
+## Guides
+
+${GUIDES.map((g) => `### ${g.title}\n\n${SITE}/guides/${g.slug} · updated ${g.updated}\n\n${g.answer}\n\n${g.faq.map((f) => `**${f.q}**\n\n${f.a}\n`).join('\n')}`).join('\n')}
 
 ## Frequently asked questions
 

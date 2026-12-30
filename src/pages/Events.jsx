@@ -383,8 +383,8 @@ export default function Events() {
   return (
     <div className="ev">
       <Seo
-        title="AI Events & Masterclasses | Menler"
-        description="Live Menler masterclasses on Claude, AI and career growth — plus past sessions with free downloadable resources."
+        title="Free AI Masterclasses & Live Workshops India | Menler Events"
+        description="Free live AI masterclasses from Menler: hands-on sessions on Claude, AI careers and real projects, plus free resources from past sessions."
         path="/events"
       />
 

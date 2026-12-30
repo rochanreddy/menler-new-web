@@ -182,7 +182,7 @@ export default function Kickstarter() {
           duplicate, with no price or schedule. */}
       <Seo
         title="Gen AI Kickstarter — 14-Day AI Course for Beginners | Menler"
-        description="Menler's Gen AI Kickstarter is a 14-day AI course for complete beginners in India. Get hands-on with 10+ AI tools, ship 4 mini-builds and earn a certificate — no prerequisites, ₹4,999."
+        description="A 14-day live AI course for beginners in India. Use 10+ AI tools, ship 4 mini-builds and earn a certificate. No coding or experience needed. ₹4,999."
         keywords="AI Kickstarter, Gen AI Kickstarter, AI kickstarter course, kickstarter AI course, Menler kickstarter, generative AI course for beginners, AI course for beginners, beginner AI course India, AI bootcamp India, 14 day AI course, short AI course, learn AI from scratch, AI tools course, AI certificate course, best AI course for beginners"
         path="/kickstarter"
       />

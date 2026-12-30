@@ -63,7 +63,7 @@ export default function Projects() {
   return (
     <>
       <Seo
-        title={`${project.title} — Menler Project`}
+        title={`${project.title} — Menler AI Project`}
         description={project.desc}
         keywords={`${project.title}, ${project.tag}, AI project, ${(project.stack || []).join(', ')}, Menler`}
         path={`/projects/${slug}`}
