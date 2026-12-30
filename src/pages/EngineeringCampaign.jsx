@@ -5,6 +5,7 @@ import Reveal from '../components/common/Reveal';
 import Seo from '../components/common/Seo';
 import { useToast } from '../components/common/Toast';
 import { verifySmsOtp, verifyEmailOtp } from '../lib/amplifeedOtp';
+import { GOOGLE_REVIEWS, GOOGLE_URL } from '../data/reviews';
 import { COUNTRY_CODES } from '../data/countryCodes';
 import { submitLead } from '../services/leadService';
 import BackgroundField from '../components/forms/BackgroundField';
@@ -63,20 +64,6 @@ const FAQS = ENGINEERING_FAQS.filter((f) => !/What is a Forward Deployed Enginee
   { q: 'Will I get recordings?', a: 'Yes. Every live session is recorded and uploaded to your Menler LMS dashboard at lms.menler.in, and you keep access for a year.' },
 ]);
 
-/* ── Testimonials: real reviews from Menler's Google listing, in the reviewers' own words (whole sentences only).
- * "about" is what each person says they took; reviews that don't say have none.
- * "key" is the phrase picked out on the PC cards. ── */
-const GOOGLE_URL = 'https://www.google.com/maps?cid=4055317394075014187';
-const GOOGLE_REVIEWS = [
-  { name: 'Agrim Arya', key: 'a real sales outreach project', about: 'AI Kickstarter', text: 'I completed Menler’s AI Kickstarter through my IIM Ranchi VLP. The hands-on work helped me explore Claude, map opportunities for AI in everyday workflows, and apply what I learned to a real sales outreach project.' },
-  { name: 'SK Vaseevulla', key: 'practical approach to teaching AI', about: 'AI Generalist Fellowship', text: 'Had a great learning experience with Menler through their AI Generalist Fellowship. What I really liked was their practical approach to teaching AI rather than just focusing on theory.' },
-  { name: 'Lalit Kumar Sharma', key: 'The training is practical, the guidance is clear', text: 'The training is practical, the guidance is clear, and the overall learning experience feels very useful for beginners and aspiring professionals alike.' },
-  { name: 'Pooja Gupta', key: 'informative, engaging, and easy to understand', about: 'Live webinar', text: 'The session was very informative, engaging, and easy to understand. The speaker explained everything really well and also made the session interactive.' },
-  { name: 'Vishesh Pakhale', key: 'without making things complicated', about: 'Live session', text: 'One of the better learning sessions I’ve attended recently. The presentation was engaging and the concepts were explained without making things complicated.' },
-  { name: 'Rutuja Sonawane', key: 'professional and supportive team', text: 'Provides a great learning environment with a professional and supportive team. It offers valuable opportunities for skill development, career growth, and industry exposure.' },
-  { name: 'Tarit Choudhury', key: 'tested practical AI knowledge', about: 'AI Aptitude Test', text: 'I recently took the AI Aptitude Test by Menler, and it was a well-designed experience. The questions were engaging and tested practical AI knowledge along with logical thinking, rather than just theory.' },
-  { name: 'Shivangi Singh', key: 'always willing to help', text: 'Had a really good experience with Menler Learning System. The team is supportive, professional, and always willing to help.' },
-];
 // PC: the big card has arrows and turns through the first three; the five around it stay put.
 const QUOTES = GOOGLE_REVIEWS.map(({ name, about, text, key }) => {
   const at = text.indexOf(key);

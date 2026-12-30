@@ -9,17 +9,20 @@ import MenlerCommunitySection from '../components/common/MenlerCommunitySection'
 import MenlerWordmark from '../components/common/MenlerWordmark';
 import { useApply } from '../components/common/ApplyContext';
 import { ABOUT_FAQS, ABOUT_VALUES as VALUES } from '../data/pageCopy';
+import { GOOGLE_REVIEWS, REVIEW_SITES, REVIEWS_CHECKED } from '../data/reviews';
+
+const SECTIONS = ['#working-with-us', '#reviews'];
 
 
 export default function About() {
   const openApply = useApply();
   const location = useLocation();
 
-  // Footer "Hire from us" / "Partner with us" link here with #working-with-us;
+  // Footer links land here with #working-with-us or #reviews;
   // scroll to that section once the page lands (after the global scroll-to-top).
   useEffect(() => {
-    if (location.hash !== '#working-with-us') return;
-    const el = document.getElementById('working-with-us');
+    if (!SECTIONS.includes(location.hash)) return;
+    const el = document.getElementById(location.hash.slice(1));
     if (!el) return;
     const t = setTimeout(() => {
       if (window.__lenis) window.__lenis.scrollTo(el, { offset: -70 });
@@ -31,9 +34,9 @@ export default function About() {
   return (
     <>
       <Seo
-        title="About Menler — AI Learning Company India"
-        description="Menler is India's Claude-native AI learning company. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists."
-        keywords="About Menler, About Menler AI, AI learning company India, Menler AI, AI-native workforce, AI fellowship India"
+        title="Menler Reviews — About Menler, AI Learning Company India"
+        description="Menler reviews and the company behind them. Rated 5.0 on Google by learners and 4.9 on AmbitionBox by employees. Menler is an AI learning company in Bengaluru."
+        keywords="Menler reviews, Menler review, Menler Learning Systems reviews, About Menler, About Menler AI, AI learning company India, Menler AI, AI-native workforce, AI fellowship India"
         path="/about"
       />
       {/* ── HERO ── */}
@@ -87,6 +90,34 @@ export default function About() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* ── REVIEWS ── */}
+      <section id="reviews" className="section" style={{ background: 'white', paddingTop: 0 }}>
+        <p className="section-label">Menler reviews</p>
+        <h2 className="section-h2">What people say<br /><em>about Menler.</em></h2>
+        <div className="rv-sites">
+          {REVIEW_SITES.map((s) => (
+            <a key={s.name} className="rv-site" href={s.url} target="_blank" rel="noopener noreferrer">
+              <span className="rv-score"><b>{s.score}</b><small>out of 5</small></span>
+              <span className="rv-about">
+                <strong>{s.name}</strong>
+                <small>{s.who}</small>
+                <span>{s.desc}</span>
+                <em>{s.link}</em>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div className="rv-grid">
+          {GOOGLE_REVIEWS.slice(0, 6).map((r) => (
+            <figure key={r.name} className="rv-card">
+              <blockquote>{r.text}</blockquote>
+              <figcaption><b>{r.name}</b><small>{r.about ? `${r.about} · Google review` : 'Google review'}</small></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="rv-note">Ratings as shown on each site in {REVIEWS_CHECKED}.</p>
       </section>
 
       {/* ── TEAM ── */}

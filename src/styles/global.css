@@ -1665,6 +1665,25 @@ a.dd-item { width: 100%; text-align: left; color: inherit; }
 .value { background: var(--parchment); border-radius: 10px; padding: 18px; }
 .value-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 5px; }
 .value-desc { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+/* Menler reviews, on /about */
+.rv-sites { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+.rv-site { display: flex; gap: 20px; align-items: flex-start; padding: 24px; border-radius: 14px; background: var(--cloud); color: var(--ink); text-decoration: none; }
+.rv-score { flex: none; display: flex; flex-direction: column; }
+.rv-score b { font-family: 'DM Serif Display', serif; font-weight: 400; font-size: 46px; line-height: 1; }
+.rv-score small { font-size: 12px; margin-top: 4px; }
+.rv-about { display: flex; flex-direction: column; font-size: 14px; line-height: 1.6; }
+.rv-about strong { font-size: 16px; }
+.rv-about small { font-size: 13px; margin-bottom: 8px; }
+.rv-about em { font-style: normal; font-weight: 600; color: var(--specialist); margin-top: 10px; }
+.rv-site:hover em { text-decoration: underline; }
+.rv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+.rv-card { margin: 0; padding: 22px; border-radius: 14px; background: var(--parchment); display: flex; flex-direction: column; gap: 16px; }
+.rv-card blockquote { margin: 0; font-size: 14px; line-height: 1.65; color: var(--ink); }
+.rv-card figcaption { margin-top: auto; display: flex; flex-direction: column; font-size: 14px; color: var(--ink); }
+.rv-card small, .rv-note { font-size: 12.5px; color: var(--text-muted); }
+.rv-note { margin-top: 14px; }
+@media (max-width: 900px) { .rv-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .rv-sites, .rv-grid { grid-template-columns: 1fr; } .rv-site { padding: 20px; gap: 16px; } }
 .team-note { background: var(--cloud); border-radius: 12px; padding: 24px; border: 0.5px solid rgba(175,169,236,0.4); margin-top: 12px; }
 
 /* ── TIMELINE ── */

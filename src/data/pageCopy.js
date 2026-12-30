@@ -40,6 +40,7 @@ export const APTITUDE_DOMAINS = ['Student', 'Generalist', 'Engineering', 'Analys
 export const ABOUT_FAQS = [
   { q: 'What is Menler?', a: 'Menler is an AI learning company based in Bengaluru, India. It runs live, online AI courses for students and professionals: the Gen AI Kickstarter, the AI Generalist Fellowship and the AI FDE Fellowship.' },
   { q: 'Is Menler the same as Mindler?', a: 'No. Menler (menler.in) teaches people to use and build with AI. Mindler is a separate company that offers career counselling. The names look alike, but the two are not connected.' },
+  { q: 'Where can I read Menler reviews?', a: 'Learners review Menler on Google, where it is rated 5.0 out of 5. People who work at Menler review it on AmbitionBox, where it is rated 4.9 out of 5 from 8 employee reviews (December 2026). Reviews of Mindler, the career counselling company, are not about Menler.' },
   { q: 'Who runs Menler?', a: 'Menler was founded by Sachin Roy and is run by Menler Learning Systems Private Limited. Classes are taught by people who use AI in their own jobs.' },
   { q: 'What does Menler teach?', a: 'Practical AI skills, with Claude at the centre: prompting, research, automation and no-code building for non-technical people, and AI agents, RAG and deployment for people who code.' },
   { q: 'How do I contact Menler?', a: 'Email support@menler.in. Enrolled students log in at lms.menler.in.' },

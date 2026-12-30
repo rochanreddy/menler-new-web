@@ -19,6 +19,7 @@ import { HIRING_COMPANIES } from '../src/data/hiringCompanies.js';
 import { FDE_PHASES, FDE_AUDIENCE, FDE_HIGHLIGHTS, FDE_START, FDE_SEO, FDE_GUIDE } from '../src/data/fdeCurriculum.js';
 import { COURSES, COURSES_SEO, COURSES_FAQS, COURSES_UPDATED } from '../src/data/coursesData.js';
 import { ABOUT_FAQS, ABOUT_STORY, ABOUT_VALUES, COMMUNITY_PERKS, APTITUDE_CARDS, APTITUDE_DOMAINS } from '../src/data/pageCopy.js';
+import { GOOGLE_REVIEWS, REVIEW_SITES, REVIEWS_CHECKED } from '../src/data/reviews.js';
 import { BLOG_POSTS as FILE_POSTS } from '../src/data/blogData.js';
 
 const SITE = 'https://menler.in';
@@ -54,6 +55,8 @@ const SOCIAL = [
   'https://www.linkedin.com/company/menler/',
   'https://www.instagram.com/menler.in',
   'https://www.facebook.com/profile.php?id=61589670181082',
+  // The review profiles too, so search engines tie those reviews to this company.
+  ...REVIEW_SITES.map((s) => s.url),
 ];
 // The organisation is one entity with one @id — the same one index.html
 // declares — so a course's `provider` and the homepage's brand block resolve to
@@ -68,7 +71,9 @@ const ORG_FULL = {
   '@type': 'EducationalOrganization',
   '@id': ORG_ID,
   name: 'Menler',
-  alternateName: ['Menler Learning Systems', 'Menler AI'],
+  legalName: 'Menler Learning Systems Private Limited',
+  alternateName: ['Menler Learning Systems', 'Menler AI', 'menler.in'],
+  disambiguatingDescription: 'AI learning company in Bengaluru, India. Not related to Mindler, the career counselling company.',
   url: SITE,
   logo: `${SITE}/icon-512.png`,
   image: `${SITE}/og-image.png`,
@@ -162,6 +167,16 @@ const PROGRAM_LIST = {
 // { title, desc } copy under a heading, as plain HTML.
 function copyHtml(heading, items) {
   return `<h2>${esc(heading)}</h2>` + items.map((x) => `<h3>${esc(x.title ?? x.t)}</h3><p>${esc(x.desc ?? x.d)}</p>`).join('');
+}
+
+// /about: the review section, with real links to the sites the reviews are on.
+function reviewsHtml() {
+  return (
+    '<h2>Menler reviews</h2>' +
+    REVIEW_SITES.map((s) => `<h3>${esc(s.name)}: ${esc(s.score)} out of 5</h3><p>${esc(s.who)}. ${esc(s.desc)} <a href="${esc(s.url)}">${esc(s.link)}</a></p>`).join('') +
+    GOOGLE_REVIEWS.slice(0, 6).map((r) => `<blockquote><p>${esc(r.text)}</p><cite>${esc(r.name)}, Google review</cite></blockquote>`).join('') +
+    `<p>Ratings as shown on each site in ${esc(REVIEWS_CHECKED)}.</p>`
+  );
 }
 
 // /courses: the comparison as a real table, plus who each course suits.
@@ -355,12 +370,12 @@ const STATIC_ROUTES = [
   },
   {
     path: '/about', file: 'about.html', nav: 'About',
-    title: 'About Menler — AI Learning Company India',
-    description: "Menler is India's Claude-native AI learning company. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists.",
-    keywords: 'About Menler, About Menler AI, AI learning company India, Menler AI, AI-native workforce, AI fellowship India',
+    title: 'Menler Reviews — About Menler, AI Learning Company India',
+    description: 'Menler reviews and the company behind them. Rated 5.0 on Google by learners and 4.9 on AmbitionBox by employees. Menler is an AI learning company in Bengaluru.',
+    keywords: 'Menler reviews, Menler review, Menler Learning Systems reviews, About Menler, About Menler AI, AI learning company India, Menler AI, AI-native workforce, AI fellowship India',
     h1: 'About Menler',
     intro: "Menler is an AI learning company based in Bengaluru, India, that runs live, online AI courses for students and professionals. Our vision: depth over breadth, outcomes over completion — turning learners into AI-native specialists.",
-    extraHtml: copyHtml('Why we built Menler', ABOUT_STORY) + copyHtml('What we stand for', ABOUT_VALUES),
+    extraHtml: reviewsHtml() + copyHtml('Why we built Menler', ABOUT_STORY) + copyHtml('What we stand for', ABOUT_VALUES),
     faqs: ABOUT_FAQS,
     jsonLd: [
       { '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Menler', url: `${SITE}/about`, about: { '@id': ORG_ID }, publisher: ORG },
@@ -890,13 +905,13 @@ console.log(`✓ Prerendered ${ROUTES.length} routes (${STATIC_ROUTES.length} st
 // here gets no lastmod, which is better than a wrong one.
 const today = new Date().toISOString().slice(0, 10);
 const LAST_CHANGED = {
-  '/': '2026-12-20',
+  '/': '2026-12-31',
   '/generalist': '2026-12-04',
   '/ai-engineering': '2026-11-02',
   '/kickstarter': '2026-11-02',
   '/courses': COURSES_UPDATED.iso,
   '/aptitude': '2026-12-20',
-  '/about': '2026-12-20',
+  '/about': '2026-12-31',
   '/community': '2026-12-20',
   '/resources': '2026-10-21',
   '/projects': '2026-07-17',
@@ -1008,7 +1023,7 @@ ${PROGRAM_FACTS.map(([name, path, desc]) => `- [${name}](${SITE}${path}): ${desc
 ## About
 - [Compare Menler courses](${SITE}/courses): ${COURSES_SEO.intro}
 - [Student login](https://lms.menler.in): Where enrolled students log in for classes, recordings, assignments and certificates.
-- [About Menler](${SITE}/about): Menler's vision, approach and team.
+- [About Menler](${SITE}/about): Menler's vision, approach and team, and Menler reviews from Google (learners) and AmbitionBox (employees).
 - [What learners build](${SITE}/projects): Real projects shipped by Menler learners across domains.
 
 ${BLOG_PUBLIC ? `## Blog

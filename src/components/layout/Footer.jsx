@@ -89,6 +89,7 @@ export default function Footer() {
           <p className="footer-col-title">Company</p>
           <ul className="footer-links">
             <li><FooterLink to="/about">About</FooterLink></li>
+            <li><FooterLink to="/about#reviews">Menler reviews</FooterLink></li>
             <li><FooterLink to="/about">Contact</FooterLink></li>
             <li><FooterLink to="/policy/privacy">Privacy Policy</FooterLink></li>
             <li><FooterLink to="/policy/refund">Refund Policy</FooterLink></li>

@@ -6,6 +6,7 @@ export const HOME_FAQS = [
     q: 'What is Menler?',
     a: 'Menler is an AI learning company based in Bengaluru, India. It runs live, online AI courses for students and professionals, with real projects in every course. Menler is not connected to Mindler, the career counselling company.',
   },
+  { q: 'Where can I read Menler reviews?', a: 'Learners review Menler on Google, where it is rated 5.0 out of 5. People who work at Menler review it on AmbitionBox, where it is rated 4.9 out of 5 from 8 employee reviews (December 2026). Reviews of Mindler, the career counselling company, are not about Menler.' },
   {
     q: 'What programs does Menler offer?',
     a: `Menler runs three live, cohort-based AI programs. The AI Generalist Fellowship is a 10-week no-code course for professionals and students who want to use AI across their work. The Gen AI Kickstarter is a 14-day AI course for complete beginners, priced at ${formatINR(PROGRAM_PRICES.kickstarter.amount)}. The AI FDE Fellowship is a 12-week program for engineers who build and deploy production AI systems for real clients.`,
