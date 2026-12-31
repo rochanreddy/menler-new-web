@@ -63,12 +63,17 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  // The admin is tables and lists that scroll on their own. Lenis takes the mouse
+  // wheel for the whole page, so there they moved only by dragging the bar.
+  const { pathname } = useLocation();
+  const nativeScroll = /^\/(admin|blog-portal)(\/|$)/.test(pathname);
 
   // ── Site-wide momentum smooth scrolling (Lenis) ──
   // Honours prefers-reduced-motion (skips entirely → native scroll). The
   // instance is exposed on window.__lenis so navigation + in-page scrolls
   // (e.g. scroll-into-view on the Kickstarter/Generalist curriculums) can drive it.
   useEffect(() => {
+    if (nativeScroll) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const lenis = new Lenis({
       // Shorter glide so scroll tracks the wheel closely instead of feeling
@@ -87,7 +92,7 @@ export default function App() {
       lenis.destroy();
       delete window.__lenis;
     };
-  }, []);
+  }, [nativeScroll]);
 
   return (
     <ToastProvider>
