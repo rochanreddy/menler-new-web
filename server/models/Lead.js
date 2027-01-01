@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { wakeCrm } from '../utils/wakeCrm.js';
 
 // Flexible lead capture — marketing forms post varying field sets.
 const leadSchema = new mongoose.Schema(
@@ -59,5 +60,7 @@ const leadSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+leadSchema.post('save', () => wakeCrm());
 
 export const Lead = mongoose.model('Lead', leadSchema);

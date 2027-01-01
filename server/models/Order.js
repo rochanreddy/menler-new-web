@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { wakeCrm } from '../utils/wakeCrm.js';
 
 // A payment order created for a paid program (Kickstarter / Generalist).
 // `order_id` is OUR id (also sent to Cashfree as its order_id). Status is
@@ -23,5 +24,7 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+orderSchema.post('save', () => wakeCrm());
 
 export const Order = mongoose.models.Order || mongoose.model('Order', orderSchema);
