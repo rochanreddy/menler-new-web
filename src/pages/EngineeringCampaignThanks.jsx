@@ -143,7 +143,7 @@ export default function EngineeringCampaignThanks() {
               : <>Thank you{first ? `, ${first}` : ''}. <em>We’ve got your application.</em></>}</h1>
             <p className="fd-ty-lead">
               {paid
-                ? <>Your payment is confirmed and your seat in the <b>{PROGRAM}</b> is booked.</>
+                ? <>Your payment is confirmed and your seat in the <b>{PROGRAM}</b> is booked. We’re emailing your confirmation{applicant.email ? <> to <b>{applicant.email}</b></> : null}.</>
                 : <>Our admissions team will call you{phone} within 24 hours about the <b>{PROGRAM}</b>.</>}
             </p>
           </div>

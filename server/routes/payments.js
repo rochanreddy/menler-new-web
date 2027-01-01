@@ -15,6 +15,7 @@ import {
 } from '../utils/cashfree.js';
 import { forwardLeadToCrm } from './leads.js';
 import { deliverPackForOrder, deliverLibraryForOrder } from '../utils/packDelivery.js';
+import { sendEnrolmentEmail } from '../utils/enrolmentEmail.js';
 import { isAllowedPdf } from '../utils/pdfAttachments.js';
 import { validateEmail } from '../utils/emailValidation.js';
 
@@ -203,6 +204,12 @@ async function markPaid(order, cfPaymentId, payment) {
       forwardLeadToCrm(lead);
     }
   }
+
+  // Tell a fellowship buyer their payment arrived. Not awaited, like the
+  // deliveries below.
+  sendEnrolmentEmail(order)
+    .then((r) => { if (r.sent) console.log(`[enrol-email] sent to ${r.to} for ${order.order_id}`); })
+    .catch((e) => console.error(`[enrol-email] failed for ${order.order_id}:`, e.message));
 
   // Deliver whatever this payment bought from here rather than from the
   // buyer's browser — a campaign's playbook pack, or a single Library

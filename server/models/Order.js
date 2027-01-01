@@ -16,6 +16,9 @@ const orderSchema = new mongoose.Schema(
     customer_email: { type: String, default: '' },
     customer_phone: { type: String, default: '' },
     paid_at: { type: Date, default: null },
+    // When the enrolment confirmation went out (utils/enrolmentEmail.js). Its own
+    // field, not in `extra`, which other writers replace whole.
+    enrol_email_at: { type: Date, default: null },
     extra: { type: mongoose.Schema.Types.Mixed, default: {} },
   },
   { timestamps: true },

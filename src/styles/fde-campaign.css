@@ -1434,7 +1434,7 @@
 .fd-ty h1 em { display: block; color: var(--acc-light); }
 .fd-ty h1, .fd-ty p { text-wrap: balance; }
 .fd-ty-lead { font-size: 16.5px; line-height: 1.6; color: #C4DDD5; margin: 0; }
-.fd-ty-lead b { color: #fff; font-weight: 600; white-space: nowrap; }
+.fd-ty-lead b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
 
 .fd-ty-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
 .fd-ty-grid > * { min-width: 0; }
